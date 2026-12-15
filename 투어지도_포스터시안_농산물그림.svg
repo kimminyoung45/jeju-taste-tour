@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 800" width="1200" height="800" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <defs>
+    <!-- 당근 -->
+    <g id="p-carrot" stroke="#4a3428" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 -62 C-10 -88 -32 -98 -40 -90 C-32 -78 -16 -68 0 -62Z" fill="#5cb85c"/>
+      <path d="M0 -62 C10 -88 32 -98 40 -90 C32 -78 16 -68 0 -62Z" fill="#5cb85c"/>
+      <path d="M0 -62 C-8 -95 0 -112 6 -108 C10 -95 8 -75 0 -62Z" fill="#6fcf6f"/>
+      <path d="M-52 -45 Q-50 -68 0 -68 Q50 -68 52 -45 Q40 30 6 98 Q0 106 -6 98 Q-40 30 -52 -45Z" fill="#ff8c32"/>
+      <path d="M-40 -20 h16 M28 0 h-14 M-34 22 h14 M24 40 h-12 M-18 62 h10" fill="none" stroke="#d96a17" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="-24" cy="-38" rx="7" ry="16" fill="#ffb070" stroke="none" opacity="0.8"/>
+    </g>
+
+    <!-- 땅콩 -->
+    <g id="p-peanut">
+      <g stroke="#4a3428" stroke-width="4">
+        <circle cx="0" cy="-30" r="50" fill="#e8bf86"/>
+        <circle cx="0" cy="45" r="52" fill="#e8bf86"/>
+      </g>
+      <circle cx="0" cy="-30" r="48" fill="#e8bf86"/>
+      <circle cx="0" cy="45" r="50" fill="#e8bf86"/>
+      <g fill="none" stroke="#c99a5c" stroke-width="3" stroke-linecap="round">
+        <path d="M-30 -55 l12 8 M5 -60 l12 6 M-25 -20 l12 6 M15 -25 l12 6"/>
+        <path d="M-35 30 l12 8 M5 25 l12 6 M-25 65 l12 6 M15 60 l12 6"/>
+      </g>
+    </g>
+
+    <!-- 감귤 -->
+    <g id="p-tangerine" stroke="#4a3428" stroke-width="4" stroke-linejoin="round">
+      <rect x="-4" y="-76" width="8" height="14" rx="3" fill="#8d6e4a"/>
+      <path d="M0 -64 C20 -90 56 -84 62 -70 C44 -54 20 -56 0 -64Z" fill="#4caf50"/>
+      <circle cx="0" cy="10" r="72" fill="#ffa53a"/>
+      <g fill="#f08a1c" stroke="none">
+        <circle cx="-45" cy="-20" r="2.5"/><circle cx="40" cy="-30" r="2.5"/><circle cx="-50" cy="40" r="2.5"/>
+        <circle cx="48" cy="45" r="2.5"/><circle cx="-15" cy="65" r="2.5"/><circle cx="20" cy="62" r="2.5"/>
+        <circle cx="0" cy="10" r="2.5"/><circle cx="25" cy="15" r="2.5"/><circle cx="-25" cy="5" r="2.5"/>
+      </g>
+      <ellipse cx="-30" cy="-30" rx="16" ry="9" fill="#ffd08a" stroke="none" opacity="0.8" transform="rotate(-30 -30 -30)"/>
+    </g>
+
+    <!-- 마늘 -->
+    <g id="p-garlic" stroke="#4a3428" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 -55 C-6 -72 6 -84 -2 -100" fill="none" stroke-width="5"/>
+      <path d="M0 -55 C55 -52 82 0 72 40 C62 82 -62 82 -72 40 C-82 0 -55 -52 0 -55Z" fill="#fff4e0"/>
+      <path d="M-30 -45 C-50 0 -45 50 -30 75 M30 -45 C50 0 45 50 30 75 M0 -55 C-6 0 -6 50 0 80" fill="none" stroke="#e0cfae" stroke-width="3"/>
+      <path d="M-15 79 l-4 11 M0 81 v12 M15 79 l4 11" fill="none" stroke-width="3"/>
+      <ellipse cx="-44" cy="10" rx="8" ry="20" fill="#ffffff" stroke="none" opacity="0.8"/>
+    </g>
+
+    <!-- 백년초 (손바닥선인장 열매) -->
+    <g id="p-cactus" stroke="#4a3428" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="0" cy="15" rx="56" ry="78" fill="#6cc26f"/>
+      <ellipse cx="-24" cy="-10" rx="10" ry="24" fill="#8fd892" stroke="none" opacity="0.7"/>
+      <g stroke="#2e7d32" stroke-width="2.5">
+        <path d="M-30 -22 l-6 -6 M-30 -22 l6 -6"/>
+        <path d="M30 -14 l-6 -6 M30 -14 l6 -6"/>
+        <path d="M0 20 l-6 -6 M0 20 l6 -6"/>
+        <path d="M-34 48 l-6 -6 M-34 48 l6 -6"/>
+        <path d="M30 58 l-6 -6 M30 58 l6 -6"/>
+        <path d="M0 80 l-6 -6 M0 80 l6 -6"/>
+      </g>
+      <ellipse cx="-27" cy="-62" rx="15" ry="19" fill="#9c3d8f"/>
+      <ellipse cx="27" cy="-62" rx="15" ry="19" fill="#9c3d8f"/>
+      <ellipse cx="0" cy="-74" rx="16" ry="20" fill="#b14ea3"/>
+      <g fill="#fff" stroke="none" opacity="0.7">
+        <circle cx="-31" cy="-68" r="3"/><circle cx="-4" cy="-81" r="3"/><circle cx="23" cy="-68" r="3"/>
+      </g>
+    </g>
+
+    <!-- 표고버섯 -->
+    <g id="p-mushroom" stroke="#4a3428" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-20 -6 C-24 40 -26 70 -18 84 C-6 92 6 92 18 84 C26 70 24 40 20 -6Z" fill="#f6e7c8"/>
+      <path d="M-92 -8 Q-90 -98 0 -98 Q90 -98 92 -8 Q0 12 -92 -8Z" fill="#8b5a3c"/>
+      <path d="M-50 -62 l12 8 M18 -78 l14 -4 M52 -42 l10 10 M-18 -44 l-10 8 M-66 -30 l12 -4 M40 -70 l-6 10 M0 -60 l8 6 M-30 -82 l8 6" fill="none" stroke="#f6e7c8" stroke-width="3"/>
+    </g>
+
+    <g id="badge">
+      <circle r="17" fill="#ff7a45" stroke="#fff" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <!-- 바다 -->
+  <rect width="1200" height="800" fill="#d9eef5"/>
+  <g fill="none" stroke="#b6dbe8" stroke-width="3" stroke-linecap="round">
+    <path d="M60 230 q15 -10 30 0 t30 0"/>
+    <path d="M90 650 q15 -10 30 0 t30 0"/>
+    <path d="M1040 640 q15 -10 30 0 t30 0"/>
+    <path d="M1080 200 q15 -10 30 0 t30 0"/>
+    <path d="M480 720 q15 -10 30 0 t30 0"/>
+    <path d="M760 190 q15 -10 30 0 t30 0"/>
+  </g>
+
+  <!-- 제목 -->
+  <text x="600" y="66" text-anchor="middle" font-size="40" font-weight="800" fill="#4a3428">맛보며 도는 제주 한 바퀴</text>
+  <text x="600" y="104" text-anchor="middle" font-size="20" fill="#5f7d86">누구나 함께하는 지역 농산물 스탬프 투어</text>
+
+  <!-- 제주 섬 -->
+  <path d="M150 440 C155 340 290 270 450 252 C610 236 810 246 940 288 C1040 320 1075 385 1055 450 C1032 530 890 600 715 615 C535 630 320 610 222 550 C170 518 148 480 150 440Z" fill="#eef5d8" stroke="#a9c27e" stroke-width="5"/>
+  <!-- 우도 -->
+  <path d="M1085 318 C1100 292 1150 290 1165 312 C1178 334 1160 362 1130 364 C1100 366 1075 342 1085 318Z" fill="#eef5d8" stroke="#a9c27e" stroke-width="5"/>
+  <!-- 한라산 -->
+  <path d="M470 470 C520 420 560 330 600 318 C640 330 680 420 730 470 Z" fill="#cfe1a8" stroke="#9fbb6e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M578 336 C590 324 610 324 622 336 C610 344 590 344 578 336Z" fill="#ffffff" stroke="#9fbb6e" stroke-width="3"/>
+
+  <!-- 코스 (점선) -->
+  <path d="M905 330 Q1010 270 1110 330 Q1120 500 790 570 Q540 630 330 560 Q190 500 250 400 Q420 330 585 420" fill="none" stroke="#ff7a45" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>
+
+  <!-- 1. 구좌 당근 -->
+  <use href="#p-carrot" xlink:href="#p-carrot" transform="translate(900,325) scale(0.58)"/>
+  <use href="#badge" xlink:href="#badge" x="850" y="278"/>
+  <text x="850" y="284" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">1</text>
+  <rect x="840" y="393" width="120" height="44" rx="14" fill="#fff" stroke="#e9d6bf" stroke-width="2"/>
+  <text x="900" y="413" text-anchor="middle" font-size="16" font-weight="700" fill="#4a3428">구좌 · 당근</text>
+  <text x="900" y="431" text-anchor="middle" font-size="12.5" fill="#8a7564">당근 주스 맛보기</text>
+
+  <!-- 2. 우도 땅콩 -->
+  <use href="#p-peanut" xlink:href="#p-peanut" transform="translate(1125,312) scale(0.48)"/>
+  <use href="#badge" xlink:href="#badge" x="1084" y="270"/>
+  <text x="1084" y="276" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">2</text>
+  <rect x="1062" y="384" width="126" height="44" rx="14" fill="#fff" stroke="#e9d6bf" stroke-width="2"/>
+  <text x="1125" y="404" text-anchor="middle" font-size="16" font-weight="700" fill="#4a3428">우도 · 땅콩</text>
+  <text x="1125" y="422" text-anchor="middle" font-size="12.5" fill="#8a7564">땅콩 아이스크림</text>
+
+  <!-- 3. 효돈 감귤 -->
+  <use href="#p-tangerine" xlink:href="#p-tangerine" transform="translate(780,545) scale(0.58)"/>
+  <use href="#badge" xlink:href="#badge" x="728" y="498"/>
+  <text x="728" y="504" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">3</text>
+  <rect x="720" y="610" width="120" height="44" rx="14" fill="#fff" stroke="#e9d6bf" stroke-width="2"/>
+  <text x="780" y="630" text-anchor="middle" font-size="16" font-weight="700" fill="#4a3428">효돈 · 감귤</text>
+  <text x="780" y="648" text-anchor="middle" font-size="12.5" fill="#8a7564">귤 따기 체험</text>
+
+  <!-- 4. 대정 마늘 -->
+  <use href="#p-garlic" xlink:href="#p-garlic" transform="translate(330,550) scale(0.55)"/>
+  <use href="#badge" xlink:href="#badge" x="282" y="490"/>
+  <text x="282" y="496" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">4</text>
+  <rect x="270" y="605" width="120" height="44" rx="14" fill="#fff" stroke="#e9d6bf" stroke-width="2"/>
+  <text x="330" y="625" text-anchor="middle" font-size="16" font-weight="700" fill="#4a3428">대정 · 마늘</text>
+  <text x="330" y="643" text-anchor="middle" font-size="12.5" fill="#8a7564">마늘빵 맛보기</text>
+
+  <!-- 5. 한림 백년초 -->
+  <use href="#p-cactus" xlink:href="#p-cactus" transform="translate(240,370) scale(0.55)"/>
+  <use href="#badge" xlink:href="#badge" x="196" y="320"/>
+  <text x="196" y="326" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">5</text>
+  <rect x="176" y="428" width="128" height="44" rx="14" fill="#fff" stroke="#e9d6bf" stroke-width="2"/>
+  <text x="240" y="448" text-anchor="middle" font-size="16" font-weight="700" fill="#4a3428">한림 · 백년초</text>
+  <text x="240" y="466" text-anchor="middle" font-size="12.5" fill="#8a7564">백년초 주스</text>
+
+  <!-- 6. 한라산 표고버섯 (도착) -->
+  <use href="#p-mushroom" xlink:href="#p-mushroom" transform="translate(600,430) scale(0.55)"/>
+  <use href="#badge" xlink:href="#badge" x="548" y="380"/>
+  <text x="548" y="386" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">6</text>
+  <rect x="524" y="487" width="152" height="44" rx="14" fill="#fff" stroke="#ff7a45" stroke-width="2.5"/>
+  <text x="600" y="507" text-anchor="middle" font-size="16" font-weight="700" fill="#4a3428">한라산 · 표고버섯</text>
+  <text x="600" y="525" text-anchor="middle" font-size="12.5" fill="#8a7564">도착 · 표고버섯 요리</text>
+
+  <!-- 방위표 -->
+  <g transform="translate(80,730)">
+    <circle r="30" fill="#ffffff" stroke="#b6dbe8" stroke-width="3"/>
+    <path d="M0 -24 L8 0 L0 6 L-8 0Z" fill="#ff7a45"/>
+    <path d="M0 24 L8 0 L0 -6 L-8 0Z" fill="#b6c7cc"/>
+    <text x="0" y="-36" text-anchor="middle" font-size="14" font-weight="700" fill="#5f7d86">N</text>
+  </g>
+
+  <!-- 스탬프 안내 -->
+  <g transform="translate(830,690)">
+    <rect x="0" y="0" width="340" height="88" rx="18" fill="#ffffff" stroke="#e9d6bf" stroke-width="2"/>
+    <text x="20" y="32" font-size="17" font-weight="700" fill="#4a3428">6개 모으면 맛 꾸러미 증정!</text>
+    <g fill="none" stroke="#ff7a45" stroke-width="2.5" stroke-dasharray="4 4">
+      <circle cx="40" cy="60" r="15"/><circle cx="92" cy="60" r="15"/><circle cx="144" cy="60" r="15"/>
+      <circle cx="196" cy="60" r="15"/><circle cx="248" cy="60" r="15"/><circle cx="300" cy="60" r="15"/>
+    </g>
+  </g>
+  <text x="140" y="738" font-size="14" fill="#5f7d86">점선을 따라 1번부터 6번까지 섬을 한 바퀴 돌아요</text>
+</svg>
