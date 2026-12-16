@@ -22,7 +22,7 @@
   button:focus-visible{outline:3px solid var(--sea-btn);outline-offset:2px}
   .phone{position:relative;width:390px;height:min(820px,calc(100vh - 32px));background:var(--cream);border-radius:38px;overflow:hidden;box-shadow:0 0 0 10px #2F3437,0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column}
   @media (max-width:480px){body{display:block}.phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
-  .screen{flex:1;overflow-y:auto;padding:18px 18px 24px}
+  .screen{flex:1;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 18px 24px;position:relative}
   .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
   .top h1{font-size:21px;margin:0;letter-spacing:-.4px;flex:1}
   .back{border:0;background:#fff;border-radius:12px;width:44px;height:44px;font-size:20px;box-shadow:0 1px 0 #0001;flex:0 0 44px}
@@ -102,9 +102,37 @@
   .stopcard .k{font-size:30px;font-weight:900;letter-spacing:-1px;margin:4px 0}
   .overlay{position:absolute;inset:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:20}
   .overlay .k{font-size:44px;font-weight:900;line-height:1.15;margin:10px 0}
-  .toast{position:absolute;left:12px;right:12px;top:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 8px 24px #0004;transform:translateY(-20px);opacity:0;transition:.25s;pointer-events:none;z-index:15}
-  .toast.show{transform:none;opacity:1}
-  .toast svg{flex:0 0 30px}
+  /* 알림: 제목 아래에 끼워 넣어서 내용을 가리지 않아요 */
+  .notice{display:flex;gap:10px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;font-size:14px;margin:0 0 12px;overflow:hidden;animation:drop .25s ease-out}
+  .notice svg{flex:0 0 28px}
+  .notice.out{animation:lift .25s ease-in forwards}
+  @keyframes drop{from{opacity:0;max-height:0;margin-bottom:0}to{opacity:1;max-height:90px}}
+  @keyframes lift{to{opacity:0;max-height:0;padding:0 12px;margin-bottom:0}}
+  /* 아래 고정 버튼 (엄지 영역) */
+  .actionbar{position:sticky;bottom:0;margin:16px -18px -24px;padding:12px 18px 14px;background:var(--cream);box-shadow:0 -6px 14px -6px #0000002a;z-index:5}
+  .actionbar .btn+.btn{margin-top:8px}
+  /* 오프라인 띠 */
+  .offbar{background:#FFF1C2;color:#5C4400;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;font-weight:600}
+  /* 아래에서 올라오는 시트 (권한 요청) */
+  .sheet-bg{position:absolute;inset:0;background:#00000066;z-index:25;display:flex;align-items:flex-end}
+  .sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+  .sheet h2{font-size:19px;margin:10px 0 6px;text-align:center}
+  .sheet p{margin:0 0 16px;color:var(--ink-m);font-size:15px;text-align:center}
+  .sheet .grab{width:40px;height:5px;border-radius:3px;background:#0002;margin:-8px auto 6px}
+  @keyframes up{from{transform:translateY(100%)}}
+  /* 불러오는 중 */
+  .skel{border-radius:18px;height:92px;margin-bottom:10px;background:linear-gradient(90deg,#EDE6DC 25%,#F7F2EA 50%,#EDE6DC 75%);background-size:200% 100%;animation:sk 1.1s infinite linear}
+  .skel.s{height:64px}
+  @keyframes sk{to{background-position:-200% 0}}
+  /* 영어 화면에서 한국어로만 있는 긴 글 */
+  details.ko{background:#fff;border-radius:14px;border:1px solid #0000000d;padding:12px 14px;font-size:14px;color:var(--ink-m)}
+  details.ko summary{cursor:pointer;font-weight:800;color:var(--ink);min-height:24px}
+  details.ko summary span{font-weight:600;color:var(--ink-m);font-size:13px}
+  .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-18px;margin-right:-18px;padding:0 18px}
+  .chips.scroll::-webkit-scrollbar{display:none}
+  .chips.scroll .chip{flex:0 0 auto}
+  .place .swap.quiet{background:#fff;border:1.5px solid #0002;color:var(--ink-m);width:44px;padding:0;font-size:20px}
+  .place .top-r{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .demo{font-size:13px;color:var(--ink-m);text-align:center;margin-top:14px}
   .demobox{margin-top:22px;border-top:1px dashed #0003;padding-top:12px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
   .demobox span{font-size:13px;color:var(--ink-m)}
@@ -117,7 +145,7 @@
 <div class="phone" id="phone">
   <div class="screen" id="screen"></div>
   <nav class="tabs" id="tabs"></nav>
-  <div class="toast" id="toast"></div>
+  <div id="sheet"></div>
 </div>
 
 <!-- 추천 데이터: 2일차-git/oreums.json을 그대로 넣었어요 (파일을 바로 열어도 동작하도록) -->
@@ -345,17 +373,23 @@ const EN = {
   'seongsan-ilchulbong':'Seongsan Ilchulbong', 'saebyeol-oreum':'Saebyeol Oreum', 'darangswi-oreum':'Darangswi Oreum',
   'yongnuni-oreum':'Yongnuni Oreum', 'ttarabi-oreum':'Ttarabi Oreum', 'abu-oreum':'Abu Oreum'
 };
+const AREA_EN = {
+  '제주 동쪽 맨 끝':'Far east of Jeju', '평화로 옆, 제주 서쪽':'West Jeju, by Pyeonghwa-ro', '제주 동쪽 중산간':'East Jeju, mid-mountain',
+  '다랑쉬오름 근처, 제주 동쪽':'East Jeju, near Darangswi', '제주 남동쪽 중산간':'Southeast Jeju, mid-mountain'
+};
 // 서쪽 → 동쪽 순서 (버스 동선에 맞게 다시 짤 때 써요)
 const ROUTE = ['saebyeol-oreum','ttarabi-oreum','abu-oreum','darangswi-oreum','yongnuni-oreum','seongsan-ilchulbong'];
 const SEASON = ['겨울','겨울','봄','봄','봄','여름','여름','여름','가을','가을','가을','겨울'][new Date().getMonth()];
+const SEASON_EN = {봄:'Spring',여름:'Summer',가을:'Autumn',겨울:'Winter'};
 
 const S = {
   screen: DATA ? 'start' : 'error', step:0, lang:null, who:null, move:null,
   plan:['seongsan-ilchulbong','yongnuni-oreum','abu-oreum'].filter(id => byId(id)),
-  rain:true, swapping:null, base:'here', f:{open:true, short:false, season:false},
-  detail:null, from:'home', reported:{}, bus:0, stopBig:false, flash:null, err:null
+  rain:true, swapping:null, base:'route', f:{open:true, short:false, season:false},
+  detail:null, from:'home', reported:{}, queued:{}, bus:0, stopBig:false, flash:null,
+  loc:null, push:null, offline:!navigator.onLine, sheet:null
 };
-const BUSES = [['8:42','8:30','9:20'],['9:20','9:08','10:05']];
+const BUSES = [['8:42','8:30','9:20','8:00'],['9:20','9:08','10:05','8:38']];
 
 const t = (ko, en) => S.lang === 'en' ? en : ko;
 const jj = (ko) => S.lang === 'en' ? '' : `<span class="jj">${ko}</span> `;
@@ -366,12 +400,18 @@ const short = o => o.walk.toSummitMin <= 20;
 const inSeason = o => o.seasons.includes(SEASON);
 const name = o => S.lang === 'en' ? (EN[o.id] || o.name) : o.name;
 const sub = o => S.lang === 'en' ? o.name : (EN[o.id] || '');
+const area = o => S.lang === 'en' ? (AREA_EN[o.location.area] || o.location.area) : o.location.area;
+// 영어 화면에서 한국어로만 있는 긴 글은 접어 둬요
+const koText = (title, html) => S.lang === 'en'
+  ? `<details class="ko"><summary>${title} <span>· Korean only</span></summary><div style="margin-top:8px">${html}</div></details>`
+  : html;
 
 function kok(size = 40) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/><path d="M14 30c-6-2-10 2-10 6 4-2 7-2 10-1z" fill="#6E9E35"/></svg>`;
 }
 const say = (html, alert = false) => `<div class="kok ${alert ? 'alert' : ''}">${kok()}<div class="bubble" ${alert ? 'role="alert"' : ''}>${html}</div></div>`;
 const empty = (title, text, btns) => `<div class="empty">${kok(84)}<h2>${title}</h2><p>${text}</p>${btns}</div>`;
+const offBar = (extra = '') => S.offline ? `<div class="offbar" role="status">📴 ${t('오프라인이에요. 마지막으로 받은 정보로 보여 드려요.','You’re offline. Showing the last saved info.')}${extra}</div>` : '';
 
 // 태그는 상태 하나 + 걷는 시간만
 function tags(o) {
@@ -381,22 +421,48 @@ function tags(o) {
   return st + `<span class="tag info">🥾 ${t('꼭대기 ' + o.walk.toSummitMin + '분', o.walk.toSummitMin + ' min up')}</span>`;
 }
 
-let toastTimer;
+// 콕이 알림: 화면 제목 바로 아래에 끼워 넣고 2.6초 뒤 접혀요
+let noticeTimer;
 function toast(html) {
-  const el = document.getElementById('toast');
-  el.innerHTML = kok(30) + `<div>${html}</div>`;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  const screen = document.getElementById('screen');
+  screen.querySelectorAll('.notice').forEach(n => n.remove());
+  const n = document.createElement('div');
+  n.className = 'notice'; n.setAttribute('role', 'status');
+  n.innerHTML = kok(28) + `<div>${html}</div>`;
+  const top = screen.querySelector('.top');
+  top ? top.after(n) : screen.prepend(n);
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { n.classList.add('out'); setTimeout(() => n.remove(), 260); }, 2600);
 }
 
-function go(screen, extra = {}) {
+// 앱처럼 휴대폰 '뒤로' 버튼(브라우저 뒤로)으로도 돌아갈 수 있게 해요
+// 화면을 쌓아 두었다가 한 단계씩 돌아가요
+const STACK = [];
+function go(screen, extra = {}, push = false) {
+  if (push) { STACK.push({ screen:S.screen, detail:S.detail, swapping:S.swapping, from:S.from }); history.pushState({ kok:true }, ''); }
   Object.assign(S, extra, { screen });
   render();
   document.getElementById('screen').scrollTop = 0;
 }
+function resetStack() { STACK.length = 0; }
+function goBack() {
+  if (STACK.length) history.back();
+  else if (S.screen === 'detail') go(S.from);
+  else go('home', { swapping:null });
+}
+window.addEventListener('popstate', () => {
+  S.sheet = null;
+  const prev = STACK.pop();
+  if (!prev) { render(); return; }
+  if (prev.overlay) { S.stopBig = false; render(); return; }
+  go(prev.screen, prev);
+});
+// 다시 연결되면 오프라인 때 남긴 제보를 보내요
+function backOnline() { S.offline = false; const n = Object.keys(S.queued).length; Object.keys(S.queued).forEach(id => S.reported[id] = true); S.queued = {}; render(); toast(n ? t(`다시 연결됐어요. 제보 ${n}건을 보냈어요.`, `Back online. Sent ${n} report(s).`) : t('다시 연결됐어요.','Back online.')); }
+window.addEventListener('online', backOnline);
+window.addEventListener('offline', () => { S.offline = true; render(); });
 
-/* ---------- 오류 ---------- */
+/* ---------- 오류 · 불러오는 중 ---------- */
 function vError() {
   if (!DATA) return empty(t('장소 정보를 불러오지 못했어요','Couldn’t load places'),
     t('잠깐 길을 잃었어요. 다시 해 볼게요.','Something went wrong. Let’s try again.'),
@@ -404,6 +470,26 @@ function vError() {
   return empty(t('앗, 잠깐 길을 잃었어요','Oops, I got lost'),
     t('화면을 보여 주다가 문제가 생겼어요. 오늘 하루로 돌아갈게요.','Something went wrong on this screen.'),
     `<button class="btn p" data-act="recover">${t('오늘 하루로 돌아가기','Back to my day')}</button>`);
+}
+function vLoading() {
+  return `<div class="top"><h1>${t('오늘 하루','My day')}</h1></div>
+    ${say(t('콕이가 오늘 하루를 짜는 중이에요…','Kok-i is planning your day…'))}
+    <div class="skel s"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+}
+
+/* ---------- 권한 요청 시트 ---------- */
+function vSheet() {
+  if (!S.sheet) return '';
+  const box = (title, text, yes, no) => `<div class="sheet-bg" data-act="sheetno"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="grab"></div><div style="text-align:center">${kok(56)}</div><h2>${title}</h2><p>${text}</p>
+    <button class="btn p" data-act="sheetyes">${yes}</button><button class="btn g" data-act="sheetno">${no}</button></div></div>`;
+  if (S.sheet === 'loc') return box(t('지금 있는 곳을 알아도 될까요?','Can I use your location?'),
+    t('가까운 오름을 고를 때만 쓰고, 저장하지 않아요. (시연: 실제 위치는 읽지 않아요)','Only to find places near you. Not saved. (Demo: no real location is read.)'),
+    t('위치 허용','Allow location'), t('나중에','Not now'));
+  if (S.sheet === 'push') return box(t(`출발 30분 전에 알려 드릴까요?`, 'Remind me 30 min before I leave?'),
+    t(`${BUSES[S.bus][3]}에 "곧 나갈 시간이에요" 하고 알려 드려요. (시연)`, `I’ll ping you at ${BUSES[S.bus][3]}. (Demo)`),
+    t('알림 받기','Turn on alerts'), t('괜찮아요','No thanks'));
+  return '';
 }
 
 /* ---------- 1. 시작 ---------- */
@@ -435,12 +521,14 @@ function vStart() {
 
 /* ---------- 2. 오늘 하루 ---------- */
 function demoBox() {
-  return `<div class="demobox"><span>${t('시연용','Demo')}</span><button class="chip ${S.rain ? 'on' : ''}" data-act="rain">${S.rain ? '☔ ' + t('비 오는 날','Rainy') : '☀️ ' + t('맑은 날','Clear')}</button><span>${t('눌러서 날씨 바꿔 보기','Tap to switch weather')}</span></div>`;
+  return `<div class="demobox"><span>${t('시연용','Demo')}</span>
+    <button class="chip ${S.rain ? 'on' : ''}" data-act="rain">${S.rain ? '☔ ' + t('비 오는 날','Rainy') : '☀️ ' + t('맑은 날','Clear')}</button>
+    <button class="chip ${S.offline ? 'on' : ''}" data-act="offline">📴 ${t('오프라인','Offline')}</button></div>`;
 }
 function vHome() {
   const plan = S.plan.map(byId).filter(Boolean);
   if (!plan.length) {
-    return `<div class="top"><h1>${t('오늘 하루','My day')}</h1></div>
+    return `<div class="top"><h1>${t('오늘 하루','My day')}</h1></div>${offBar()}
       ${empty(t('오늘 갈 곳이 비었어요','Your day is empty'), t('콕 집어 드릴까요? 근처 오름을 골라 담아 봐요.','Want me to pick some places for you?'),
         `<button class="btn p" data-act="add">${t('장소 고르기','Pick places')}</button>`)}${demoBox()}`;
   }
@@ -457,17 +545,20 @@ function vHome() {
     : `<button class="bus" data-act="tab" data-v="bus"><div class="big">${b[0]}</div><div><b>${t(`${b[1]}에 나가면 딱 맞아요`, `Leave at ${b[1]}`)}</b><small>${t('버스 시간은 예시 · 눌러서 가는 길 보기','Sample times · tap for directions')}</small></div></button>`;
 
   return `<div class="top"><h1>${t('오늘 하루, 콕 집어 뒀어요','Your day, picked for you')}</h1></div>
+    ${offBar()}
     ${bad ? msg + top : top + msg}
     <div>${plan.map((o, i) => `
       ${i > 0 ? `<div class="link">${S.move === 'car' ? '🚗' : '🚌'} ${t('약 ' + (town(o) === town(plan[i-1]) ? 15 : 40) + '분 (예시)', 'about ' + (town(o) === town(plan[i-1]) ? 15 : 40) + ' min (sample)')}</div>` : ''}
       <div class="card place ${restricted(o) ? 'warn' : ''} ${S.flash === o.id ? 'flash' : ''}">
         <div class="no">${i + 1}</div>
         <div class="body" data-act="detail" data-id="${o.id}" style="cursor:pointer">
-          <h3>${name(o)} <span class="en">${sub(o)}</span></h3>
-          <p>${o.location.area}</p>
+          <h3>${name(o)}</h3><div class="en">${sub(o)}</div>
+          <p>${area(o)}</p>
           <div class="meta">${tags(o)}</div>
         </div>
-        <button class="swap" data-act="swap" data-id="${o.id}" aria-label="${name(o)} ${t('바꾸기','swap')}">${t('콕! 바꾸기','Swap')}</button>
+        ${restricted(o)
+          ? `<button class="swap" data-act="swap" data-id="${o.id}">${t('콕! 바꾸기','Swap')}</button>`
+          : `<button class="swap quiet" data-act="swap" data-id="${o.id}" aria-label="${name(o)} ${t('바꾸기','swap')}" title="${t('바꾸기','Swap')}">⇄</button>`}
       </div>`).join('')}
     </div>
     ${plan.length < OREUMS.length ? `<button class="btn l" style="margin-top:14px" data-act="add">+ ${t('장소 더하기','Add a place')}</button>` : ''}
@@ -477,21 +568,23 @@ function vHome() {
 
 /* ---------- 3. 콕! 근처 ---------- */
 function nearby() {
-  const ref = S.swapping ? byId(S.swapping) : byId(S.plan[S.plan.length - 1]);
+  const ref = S.swapping ? byId(S.swapping) : null;
   const pool = OREUMS.filter(o => !S.plan.includes(o.id));
   let list = pool;
   if (S.f.open) list = list.filter(o => !restricted(o));
   if (S.f.short) list = list.filter(short);
   if (S.f.season) list = list.filter(inSeason);
-  const score = o => S.base === 'here'
-    ? (!ref ? 0 : town(o) === town(ref) ? 0 : side(o) === side(ref) ? 1 : 2)
+  // 'here' = 바꿀 곳 근처(바꾸는 중) 또는 내 위치 근처(시연: 마지막 일정 장소를 내 위치로 봐요)
+  const here = ref || (S.loc === 'granted' ? byId(S.plan[S.plan.length - 1]) : null);
+  const score = o => S.base === 'here' && here
+    ? (town(o) === town(here) ? 0 : side(o) === side(here) ? 1 : 2)
     : (!S.plan.length || S.plan.some(id => byId(id) && side(byId(id)) === side(o)) ? 0 : 1);
   return { ref, pool, list: list.sort((a, b) => score(a) - score(b) || a.walk.toSummitMin - b.walk.toSummitMin), score };
 }
 function vNear() {
   const { ref, pool, list, score } = nearby();
   const title = S.swapping && ref ? t(`${ref.name} 대신 갈 곳이에요`, `Instead of ${name(ref)}`) : t('콕! 근처','Nearby picks');
-  const back = S.swapping ? `<button class="back" data-act="tab" data-v="home" aria-label="${t('뒤로','Back')}">←</button>` : '';
+  const back = S.swapping ? `<button class="back" data-act="back" aria-label="${t('뒤로','Back')}">←</button>` : '';
   if (!pool.length) {
     return `<div class="top">${back}<h1>${title}</h1></div>
       ${empty(t('오름 ' + OREUMS.length + '곳을 모두 담았어요!', `All ${OREUMS.length} oreums are in your day!`), t('더 고를 곳이 없어요. 오늘 하루를 확인해 봐요.','Nothing left to add. Check your day.'),
@@ -499,19 +592,22 @@ function vNear() {
   }
   const anyFilter = S.f.short || S.f.season || !S.f.open;
   const first = list[0];
+  const locNote = !S.swapping && S.loc === 'denied' ? t('위치를 몰라도 괜찮아요. 오늘 동선 근처로 골랐어요.<br>','No location? No problem. Picked along your route.<br>') : '';
   const msg = first
-    ? say(`${S.swapping && ref ? t(`${ref.name} 근처에서 지금 걸을 수 있는 곳만 골랐어요.`, `Open places near ${name(ref)}.`) + '<br>' : ''}${t(`${first.name} 어때예? 꼭대기까지 ${first.walk.toSummitMin}분이에요.`, `How about ${name(first)}? ${first.walk.toSummitMin} min to the top.`)}`)
+    ? say(`${locNote}${S.swapping && ref ? t(`${ref.name} 근처에서 지금 걸을 수 있는 곳만 골랐어요.`, `Open places near ${name(ref)}.`) + '<br>' : ''}${t(`${first.name} 어때예? 꼭대기까지 ${first.walk.toSummitMin}분이에요.`, `How about ${name(first)}? ${first.walk.toSummitMin} min to the top.`)}`)
     : say(`${t('조건에 맞는 곳이 없어요.','No places match.')} ${anyFilter ? t('조건을 넓혀 볼게요.','Let’s widen the search.') : t('지금은 출입이 확인된 곳이 없어요.','No open places right now.')}
         <div class="acts">${anyFilter ? `<button class="y" data-act="widen">${t('넓혀서 보기','Widen')}</button>` : ''}<button class="n" data-act="tab" data-v="home">${t('오늘 하루로','My day')}</button></div>`);
   const chip = (k, ko, en) => `<button class="chip ${S.f[k] ? 'on' : ''}" data-act="filter" data-v="${k}" aria-pressed="${S.f[k]}">${t(ko, en)}</button>`;
+  const hereLabel = S.swapping ? t('바꿀 곳 근처','Near that place') : t('📍 내 위치 근처','📍 Near me');
   return `<div class="top">${back}<h1>${title}</h1></div>
-    <div class="seg"><button class="${S.base === 'here' ? 'on' : ''}" data-act="base" data-v="here">${t(S.swapping ? '바꿀 곳 근처' : '지금 있는 곳 근처', S.swapping ? 'Near that place' : 'Near me')}</button><button class="${S.base === 'route' ? 'on' : ''}" data-act="base" data-v="route">${t('오늘 동선 근처','Along my route')}</button></div>
-    <div class="chips">${chip('open','출입 가능한 곳','Open now')}${chip('short','짧게 걷기 20분↓','Short walk')}${chip('season', SEASON + '에 좋은 곳', 'In season')}</div>
+    ${offBar()}
+    <div class="seg"><button class="${S.base === 'here' ? 'on' : ''}" data-act="base" data-v="here">${hereLabel}</button><button class="${S.base === 'route' ? 'on' : ''}" data-act="base" data-v="route">${t('오늘 동선 근처','Along my route')}</button></div>
+    <div class="chips scroll">${chip('open','출입 가능','Open')}${chip('short','20분↓ 짧게','≤20 min')}${chip('season', SEASON + ' 추천', SEASON_EN[SEASON])}</div>
     ${msg}
     <div class="list">${list.map(o => `
       <button class="card" data-act="detail" data-id="${o.id}">
         <h3>${name(o)} <span class="en">${sub(o)}</span></h3>
-        <p>${o.location.area} · ${score(o) === 0 ? t('가까워요','Close by') : t('조금 멀어요','A bit far')}</p>
+        <p>${area(o)} · ${score(o) === 0 ? t('가까워요','Close by') : t('조금 멀어요','A bit far')}</p>
         <div class="meta">${tags(o)}</div>
       </button>`).join('')}</div>
     ${S.f.open ? `<p class="demo">${t('출입이 막혔을 수 있는 곳은 처음부터 뺐어요.','Places that may be closed are hidden.')}</p>` : ''}`;
@@ -522,29 +618,36 @@ function vDetail() {
   const o = byId(S.detail);
   if (!o) throw new Error('place not found');
   const inPlan = S.plan.includes(o.id);
-  const main = S.swapping && !inPlan
-    ? `<button class="btn p" data-act="doswap" data-id="${o.id}">${t('콕! 이 곳으로 바꾸기','Swap to this place')}</button>`
-    : inPlan ? `<button class="btn l" data-act="remove" data-id="${o.id}">${t('일정에서 빼기','Remove from my day')}</button>`
-    : `<button class="btn p" data-act="addplace" data-id="${o.id}">${t('일정에 담기','Add to my day')}</button>`;
+  let main, second = '';
+  if (S.swapping && !inPlan) main = `<button class="btn p" data-act="doswap" data-id="${o.id}">${t('콕! 이 곳으로 바꾸기','Swap to this place')}</button>`;
+  else if (inPlan && restricted(o)) {
+    main = `<button class="btn p" data-act="swap" data-id="${o.id}">${t('콕! 대신 갈 곳 찾기','Find another place')}</button>`;
+    second = `<button class="btn g" data-act="remove" data-id="${o.id}">${t('일정에서 빼기','Remove from my day')}</button>`;
+  } else if (inPlan) main = `<button class="btn l" data-act="remove" data-id="${o.id}">${t('일정에서 빼기','Remove from my day')}</button>`;
+  else main = `<button class="btn p" data-act="addplace" data-id="${o.id}">${t('일정에 담기','Add to my day')}</button>`;
+  const reportLabel = S.reported[o.id] ? t('제보했어요 ✓','Reported ✓')
+    : S.queued[o.id] ? t('연결되면 제보를 보낼게요','Will send when online')
+    : t('가 보니 닫혀 있었어요','It was closed when I went');
   return `<div class="top"><button class="back" data-act="back" aria-label="${t('뒤로','Back')}">←</button><h1 style="font-size:17px">${t('장소 상세','Place')}</h1></div>
-    <div class="hero"><div class="meta" style="margin:0">${tags(o)}</div><h2>${name(o)}</h2><div class="en">${sub(o)} · ${o.location.address}</div></div>
+    ${offBar()}
+    <div class="hero"><div class="meta" style="margin:0">${tags(o)}</div><h2>${name(o)}</h2><div class="en">${sub(o)} · ${S.lang === 'en' ? area(o) : o.location.address}</div></div>
     ${restricted(o) ? say(`<b class="h">⚠️ ${t('헛걸음 주의','Heads up')}</b>${t('다녀가기 전에 출입이 열렸는지 꼭 확인해요. 막혀 있으면 콕! 바꿔 드릴게요.','Check if it’s open before you go. If not, I’ll swap it for you.')}`, true) : ''}
     <div class="card">
       <p style="margin:0">⛰️ ${o.height.elevationM}m${o.height.approximate ? t('쯤',' approx.') : ''} · 🥾 ${t(`꼭대기까지 ${o.walk.toSummitMin}분, 한 바퀴 ${o.walk.loopMin}분`, `${o.walk.toSummitMin} min up, ${o.walk.loopMin} min loop`)}</p>
-      <p>🌸 ${o.seasonText}</p>
+      <p>🌸 ${S.lang === 'en' ? 'Best in ' + o.seasons.map(s => SEASON_EN[s]).join(', ') : o.seasonText}</p>
       ${S.rain && o.walk.loopMin >= 60 ? `<p>☔ ${t('비 오면 길이 미끄러워요. 꼭대기까지만 다녀와도 좋아요.','Slippery in rain. Going just to the top is fine.')}</p>` : ''}
       <p>🚌 ${t('가는 길: 버스 정보는 확인 필요 (예시 화면)','Bus info to be checked (sample)')}</p>
     </div>
     <div class="sec">${t('설문대할망의 옛이야기','Folk tale')}</div>
-    <div class="quote"><small>${DATA.narrator}</small>${o.story}</div>
+    ${koText('Folk tale', `<div class="quote"><small>${DATA.narrator}</small>${o.story}</div>`)}
     <div class="sec">${t('이런 곳이에요','About')}</div>
-    <div class="card"><p style="margin:0">${o.description.join(' ')}</p></div>
-    ${o.notices.length ? `<div class="sec">⚠️ ${o.noticesTitle || t('다녀가기 전 당부','Before you go')}</div><div class="card"><ul class="notes">${o.notices.map(n => `<li>${n}</li>`).join('')}</ul></div>` : ''}
+    ${koText('About this place', `<div class="card"><p style="margin:0">${o.description.join(' ')}</p></div>`)}
+    ${o.notices.length ? `<div class="sec">⚠️ ${S.lang === 'en' ? 'Before you go' : (o.noticesTitle || '다녀가기 전 당부')}</div>${koText('Rules on the trail', `<div class="card"><ul class="notes">${o.notices.map(n => `<li>${n}</li>`).join('')}</ul></div>`)}` : ''}
     <div style="height:14px"></div>
-    ${main}
     <button class="btn s" data-act="tab" data-v="bus">🚌 ${t('가는 길 보기','Directions')}</button>
-    <button class="btn g" data-act="report" data-id="${o.id}">${S.reported[o.id] ? t('제보했어요 ✓','Reported ✓') : t('가 보니 닫혀 있었어요','It was closed when I went')}</button>
-    <p class="src">${t(`정보 출처: oreums.json · 불러온 시각 오늘 ${LOADED_AT}`, `Source: oreums.json · loaded today ${LOADED_AT}`)}<br>${t('실시간 정보가 아니에요. 출입 여부는 방문 전 다시 확인해요.','Not live data. Check access before visiting.')}</p>`;
+    <button class="btn g" data-act="report" data-id="${o.id}">${reportLabel}</button>
+    <p class="src">${t(`정보 출처: oreums.json · 불러온 시각 오늘 ${LOADED_AT}`, `Source: oreums.json · loaded today ${LOADED_AT}`)}<br>${t('실시간 정보가 아니에요. 출입 여부는 방문 전 다시 확인해요.','Not live data. Check access before visiting.')}</p>
+    <div class="actionbar">${main}${second}</div>`;
 }
 
 /* ---------- 5. 버스 ---------- */
@@ -557,26 +660,31 @@ function vBus() {
   }
   const b = BUSES[S.bus];
   if (S.move === 'car') {
-    return head + say(t(`${o.name}까지 차로 가요. 주차장 빈자리 정보는 아직 확인이 필요해요.`, `Driving to ${name(o)}. Parking info still needs checking.`))
-      + `<div class="stopcard"><div>${t('목적지','Destination')}</div><div class="k">${o.name}</div><div>${o.location.address}</div></div>
+    return head + offBar() + say(t(`${o.name}까지 차로 가요. 주차장 빈자리 정보는 아직 확인이 필요해요.`, `Driving to ${name(o)}. Parking info still needs checking.`))
+      + `<div class="stopcard"><div>${t('목적지','Destination')}</div><div class="k">${o.name}</div><div>${S.lang === 'en' ? name(o) : o.location.address}</div></div>
       <button class="btn l" style="margin-top:14px" data-act="tab" data-v="home">${t('오늘 하루로 돌아가기','Back to my day')}</button>`;
   }
-  return head + say(S.bus ? t(`괜찮아요. ${b[0]} 버스에 맞춰 일정을 다시 짰어요.`, `No worries. Your day now fits the ${b[0]} bus.`) : t(`${b[1]}에 나가면 비 맞으며 오래 기다리지 않아요.`, `Leave at ${b[1]} so you won’t wait long in the rain.`))
+  const pushLine = S.push === 'granted' ? `🔔 ${t(`${b[3]}에 출발 알림을 보내 드려요`, `Leave alert set for ${b[3]}`)}`
+    : S.push === 'denied' ? `🔕 ${t('알림은 꺼 뒀어요. 이 화면에서 언제든 볼 수 있어요.','Alerts off. You can always check here.')}`
+    : '';
+  return head + offBar(` ${t('버스 시간은 바뀌었을 수 있어요.','Bus times may have changed.')}`)
+    + say(S.bus ? t(`괜찮아요. ${b[0]} 버스에 맞춰 일정을 다시 짰어요.`, `No worries. Your day now fits the ${b[0]} bus.`) : t(`${b[1]}에 나가면 비 맞으며 오래 기다리지 않아요.`, `Leave at ${b[1]} so you won’t wait long in the rain.`))
     + `<div class="card" style="display:flex;align-items:center;gap:14px">
       <div style="font-size:40px;font-weight:900;color:var(--sea-btn);letter-spacing:-1.5px">${b[0]}</div>
       <div><b>${t('다음 버스','Next bus')}</b><p>${t('그다음 ' + b[2], 'Then ' + b[2])} · ${t('정류장까지 걸어서 6분','6 min walk to stop')}</p></div>
     </div>
-    <div class="card" style="margin-top:10px"><p style="margin:0">🌙 ${t('오늘 막차 21:10','Last bus 21:10')} · 🔔 ${t('내릴 곳 2정거장 전에 알려 드려요','Alert 2 stops before')}</p></div>
+    <div class="card" style="margin-top:10px"><p style="margin:0">🌙 ${t('오늘 막차 21:10','Last bus 21:10')}${pushLine ? '<br>' + pushLine : ''}</p></div>
+    ${S.push ? '' : `<button class="btn l" style="margin-top:10px" data-act="askpush">🔔 ${t('출발 30분 전 알림 받기','Remind me before I leave')}</button>`}
     <div class="sec">${t('내릴 곳','Get off at')}</div>
     <div class="stopcard"><div>🪧 ${t('기사님께 보여 주세요','Show this to the driver')}</div><div class="k">${o.name}</div><div style="color:var(--ink-m)">${EN[o.id] || ''}</div></div>
-    <button class="btn p" style="margin-top:14px" data-act="big">${t('정류장 카드 크게 보기','Show stop card')}</button>
     <div class="row" style="margin-top:10px"><button class="btn l" data-act="later">${S.bus ? t('다시 8:42 버스로','Back to 8:42') : t('출발 늦추기','Leave later')}</button><button class="btn l" data-act="tab" data-v="home">${t('순서 바꾸기','Reorder')}</button></div>
     <p class="demo">${t('버스 번호·시간·정류장은 예시예요. 실제 버스 정보는 연결 전이에요.','Bus times and stops are samples.')}</p>
+    <div class="actionbar"><button class="btn p" data-act="big">🪧 ${t('정류장 카드 크게 보기','Show stop card')}</button></div>
     ${S.stopBig ? `<div class="overlay" data-act="small" role="dialog"><div>${t('여기서 내려요','I’m getting off here')}</div><div class="k">${o.name}</div><div style="opacity:.85">${EN[o.id] || ''}</div><p style="opacity:.75;margin-top:30px">${t('화면을 누르면 닫혀요','Tap to close')}</p></div>` : ''}`;
 }
 
 function vTabs() {
-  if (S.screen === 'start' || S.screen === 'error') return '';
+  if (['start','error','loading'].includes(S.screen)) return '';
   const tab = S.screen === 'detail' ? S.from : S.screen;
   const b = (v, e, ko, en) => `<button class="${tab === v ? 'on' : ''}" data-act="tab" data-v="${v}" ${tab === v ? 'aria-current="page"' : ''}><b>${e}</b>${t(ko, en)}</button>`;
   return b('home','🗓️','오늘 하루','My day') + b('bus', S.move === 'car' ? '🚗' : '🚌', S.move === 'car' ? '가는 길' : '버스', S.move === 'car' ? 'Drive' : 'Bus') + b('near','📍','콕! 근처','Nearby');
@@ -584,11 +692,12 @@ function vTabs() {
 
 function render() {
   document.documentElement.lang = S.lang === 'en' ? 'en' : 'ko';
-  const views = { start:vStart, home:vHome, near:vNear, detail:vDetail, bus:vBus, error:vError };
+  const views = { start:vStart, loading:vLoading, home:vHome, near:vNear, detail:vDetail, bus:vBus, error:vError };
   let html;
   try { html = (views[S.screen] || vError)(); }
-  catch (e) { console.error(e); S.err = e.message; S.screen = 'error'; html = vError(); }
+  catch (e) { console.error(e); S.screen = 'error'; html = vError(); }
   document.getElementById('screen').innerHTML = html;
+  document.getElementById('sheet').innerHTML = vSheet();
   const tabs = document.getElementById('tabs');
   tabs.innerHTML = vTabs();
   tabs.style.display = tabs.innerHTML ? 'flex' : 'none';
@@ -604,31 +713,52 @@ document.getElementById('phone').addEventListener('click', e => {
   switch (act) {
     case 'pick': S[key] = v; S.step++; render(); break;
     case 'stepback': S.step--; render(); break;
-    case 'enter': go('home'); setTimeout(() => toast(`${jj('혼저옵서예!')}${t('오늘 하루를 콕 집어 뒀어요.','Your day is ready.')}`), 300); break;
-    case 'tab': go(v, { swapping:null, stopBig:false }); break;
+    case 'enter':
+      go('loading');
+      setTimeout(() => { go('home'); toast(`${jj('혼저옵서예!')}${t('오늘 하루를 콕 집어 뒀어요.','Your day is ready.')}`); }, 900);
+      break;
+    case 'tab': resetStack(); go(v, { swapping:null, stopBig:false }); break;
+    case 'back': goBack(); break;
     case 'rain': S.rain = !S.rain; render(); toast(S.rain ? t('비 오네요. 미끄러운 길을 알려 드릴게요.','Rain! I’ll flag slippery trails.') : t('날이 개었어요!','The sky cleared up!')); break;
-    case 'swap': go('near', { swapping:id, base:'here' }); break;
-    case 'add': go('near', { swapping:null }); break;
-    case 'detail': go('detail', { detail:id, from: S.screen === 'detail' ? S.from : S.screen }); break;
-    case 'back': go(S.from); break;
+    case 'offline': if (S.offline) backOnline(); else { S.offline = true; render(); } break;
+    case 'swap': go('near', { swapping:id, base:'here' }, true); break;
+    case 'add': go('near', { swapping:null, base: S.loc === 'granted' ? 'here' : 'route' }); break;
+    case 'detail': go('detail', { detail:id, from: S.screen === 'detail' ? S.from : S.screen }, true); break;
     case 'filter': S.f[v] = !S.f[v]; render(); break;
-    case 'base': S.base = v; render(); break;
+    case 'base':
+      if (v === 'here' && !S.swapping && S.loc !== 'granted') { S.sheet = 'loc'; render(); break; }
+      S.base = v; render(); break;
     case 'widen': S.f = { open:true, short:false, season:false }; S.base = 'route'; render(); break;
+    case 'askpush': S.sheet = 'push'; render(); break;
+    case 'sheetyes':
+      if (S.sheet === 'loc') { S.loc = 'granted'; S.base = 'here'; S.sheet = null; render(); toast(t('고마워요! 가까운 곳부터 보여 드려요.','Thanks! Showing places near you.')); }
+      else if (S.sheet === 'push') { S.push = 'granted'; S.sheet = null; render(); toast(t(`${BUSES[S.bus][3]}에 콕 알려 드릴게요.`, `I’ll remind you at ${BUSES[S.bus][3]}.`)); }
+      break;
+    case 'sheetno':
+      if (e.target !== el) break; // 시트 안쪽을 누른 건 닫지 않아요
+      if (S.sheet === 'loc') { S.loc = 'denied'; S.base = 'route'; }
+      if (S.sheet === 'push') S.push = 'denied';
+      S.sheet = null; render(); break;
     case 'doswap': {
       const old = byId(S.swapping);
       S.plan[S.plan.indexOf(S.swapping)] = id; sortRoute();
+      resetStack();
       go('home', { swapping:null, flash:id });
       toast(`${t('콕!','Done!')} ${t(`${old.name}을 ${byId(id).name}으로 바꿨어요.`, `Swapped ${name(old)} for ${name(byId(id))}.`)}`);
       break;
     }
-    case 'addplace': S.plan.push(id); sortRoute(); go('home', { swapping:null, flash:id }); toast(t('버스 동선에 맞게 순서를 다시 짰어요.','Reordered to fit the bus route.')); break;
-    case 'remove': S.plan = S.plan.filter(x => x !== id); go('home'); toast(t('일정에서 뺐어요.','Removed from your day.')); break;
-    case 'report': if (!S.reported[id]) { S.reported[id] = true; render(); toast(`${jj('알려 줘서 고맙수다!')}${t('다음 사람은 헛걸음 안 하게 고칠게요.','Thanks! We’ll fix it so no one else makes the trip for nothing.')}`); } break;
+    case 'addplace': S.plan.push(id); sortRoute(); resetStack(); go('home', { swapping:null, flash:id }); toast(t('버스 동선에 맞게 순서를 다시 짰어요.','Reordered to fit the bus route.')); break;
+    case 'remove': S.plan = S.plan.filter(x => x !== id); resetStack(); go('home'); toast(t('일정에서 뺐어요.','Removed from your day.')); break;
+    case 'report':
+      if (S.reported[id] || S.queued[id]) break;
+      if (S.offline) { S.queued[id] = true; render(); toast(t('지금은 오프라인이라, 연결되면 보낼게요.','Offline now. I’ll send it when you’re back online.')); break; }
+      S.reported[id] = true; render(); toast(`${jj('알려 줘서 고맙수다!')}${t('다음 사람은 헛걸음 안 하게 고칠게요.','Thanks! We’ll fix it so no one else makes the trip for nothing.')}`);
+      break;
     case 'later': S.bus = S.bus ? 0 : 1; render(); toast(S.bus ? t('9:20 버스에 맞춰 일정을 다시 짰어요.','Your day now fits the 9:20 bus.') : t('다시 8:42 버스로 맞췄어요.','Back to the 8:42 bus.')); break;
-    case 'big': S.stopBig = true; render(); break;
-    case 'small': S.stopBig = false; render(); break;
+    case 'big': S.stopBig = true; STACK.push({ overlay:true }); history.pushState({ kok:true }, ''); render(); break;
+    case 'small': goBack(); break;
     case 'reload': location.reload(); break;
-    case 'recover': go(S.lang ? 'home' : 'start', { swapping:null, detail:null, stopBig:false }); break;
+    case 'recover': resetStack(); go(S.lang ? 'home' : 'start', { swapping:null, detail:null, stopBig:false, sheet:null }); break;
   }
 });
 

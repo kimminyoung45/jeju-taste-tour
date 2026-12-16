@@ -6,7 +6,7 @@
 <title>제주콕 콘셉트 보드</title>
 <style>
   :root{
-    --tangerine:#F28C28; --tangerine-d:#C9661A; --tangerine-l:#FFE7CF;
+    --tangerine:#F28C28; --tangerine-d:#C9661A; --tangerine-l:#FFE7CF; --btn:#B45309; --btn-d:#8A3F06; --sea-btn:#177178;
     --sea:#1E8C93; --sea-l:#D7F0F1;
     --basalt:#2F3437; --basalt-m:#6B7378;
     --cream:#FFF8EF;
@@ -45,9 +45,9 @@
   /* 버튼 */
   .btns{display:flex;flex-direction:column;gap:10px}
   .btn{font:inherit;font-weight:800;font-size:17px;border-radius:16px;padding:14px 16px;border:0;cursor:pointer;text-align:center}
-  .btn.primary{background:var(--tangerine);color:#fff;box-shadow:0 4px 0 var(--tangerine-d)}
-  .btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tangerine-d)}
-  .btn.sea{background:var(--sea);color:#fff}
+  .btn.primary{background:var(--btn);color:#fff;box-shadow:0 4px 0 var(--btn-d)}
+  .btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-d)}
+  .btn.sea{background:var(--sea-btn);color:#fff}
   .btn.line{background:#fff;color:var(--basalt);border:2px solid var(--basalt)}
   .btn.ghost{background:var(--gray-l);color:var(--basalt-m);font-size:15px;padding:10px}
   .row{display:flex;gap:8px}.row .btn{flex:1}
@@ -75,7 +75,7 @@
   .bubble small{display:block;color:var(--basalt-m);font-size:12px;margin-bottom:2px}
   .bubble .act{display:flex;gap:6px;margin-top:8px}
   .bubble .act button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:6px 10px;border:0;cursor:pointer}
-  .bubble .act .y{background:var(--tangerine);color:#fff}
+  .bubble .act .y{background:var(--btn);color:#fff}
   .bubble .act .n{background:#fff;border:1px solid #0002}
   .bubble.en{background:#F2F6F7}
   .jeju{color:var(--tangerine-d);font-weight:800}
@@ -111,8 +111,8 @@
     <section>
       <h2><i>01</i> 어울리는 색</h2>
       <div class="sw">
-        <div class="chip"><div class="c" style="background:var(--tangerine)">🍊</div><div class="t"><b>감귤 주황</b>버튼 · 강조<br><code>#F28C28</code></div></div>
-        <div class="chip"><div class="c" style="background:var(--sea)">🌊</div><div class="t"><b>바다 청록</b>지도 · 이동 · 버스<br><code>#1E8C93</code></div></div>
+        <div class="chip"><div class="c" style="background:var(--tangerine)">🍊</div><div class="t"><b>감귤 주황</b>강조 · 장식<br><code>#F28C28</code> · 버튼은 진하게 <code>#B45309</code></div></div>
+        <div class="chip"><div class="c" style="background:var(--sea)">🌊</div><div class="t"><b>바다 청록</b>지도 · 이동 · 버스<br><code>#1E8C93</code> · 버튼은 <code>#177178</code></div></div>
         <div class="chip"><div class="c" style="background:var(--basalt)">🪨</div><div class="t"><b>현무암 회색</b>글자 · 테두리<br><code>#2F3437</code></div></div>
         <div class="chip"><div class="c" style="background:var(--cream)">☀️</div><div class="t"><b>따뜻한 흰색</b>바탕 · 카드<br><code>#FFF8EF</code></div></div>
       </div>
