@@ -4,104 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>제주콕 콘셉트 보드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F28C28'/%3E%3Ccircle cx='30' cy='35' r='20' fill='%238DBF4A'/%3E%3Ccircle cx='37' cy='29' r='7' fill='%23fff'/%3E%3Ccircle cx='38.5' cy='29' r='3.4' fill='%232F3437'/%3E%3Cpath d='M49 30l10 3.5-10 3.5z' fill='%23B45309'/%3E%3C/svg%3E">
 <style>
   :root{
-    --tangerine:#F28C28; --tangerine-d:#C9661A; --tangerine-l:#FFE7CF; --btn:#B45309; --btn-d:#8A3F06; --sea-btn:#177178;
-    --sea:#1E8C93; --sea-l:#D7F0F1;
-    --basalt:#2F3437; --basalt-m:#6B7378;
-    --cream:#FFF8EF;
-    --ok:#2E9E5B; --ok-l:#DDF3E5; --gray:#8A9196; --gray-l:#ECEDEE;
+    --tan:#F28C28; --tan-l:#FFE7CF; --btn:#B45309; --btn-d:#8A3F06;
+    --sea:#1E8C93; --sea-l:#D7F0F1; --sea-btn:#177178;
+    --ink:#2F3437; --ink-m:#5B6266; --cream:#FFF8EF;
+    --ok-l:#DDF3E5; --gray-l:#ECEDEE;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:#F3EDE4;color:var(--basalt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
-  .board{max-width:1180px;margin:0 auto;padding:28px 22px 40px;container-type:inline-size}
-  header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
-  header h1{margin:0;font-size:30px;letter-spacing:-.5px}
-  header h1 span{color:var(--tangerine)}
-  .slogan{margin:2px 0 0;font-size:17px;color:var(--basalt-m)}
+  body{margin:0;background:#F1EADF;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.45}
+  .board{max-width:1240px;margin:0 auto;padding:16px 22px 16px;container-type:inline-size}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  .icon{border-radius:22%;box-shadow:0 6px 16px #B4530940;flex:0 0 auto}
+  header h1{margin:0;font-size:28px;letter-spacing:-.5px}
+  header h1 span{color:var(--btn-d)}
+  .store{margin:2px 0 0;font-size:15px;color:var(--ink-m)}
+  .store b{color:var(--ink)}
   .kw{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
-  .kw b{background:#fff;border:2px solid var(--basalt);border-radius:999px;padding:4px 14px;font-size:14px}
-  .grid{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:18px}
-  @container (max-width:900px){.grid{grid-template-columns:1fr 1fr}.guide{grid-column:1/-1}}
-  @container (max-width:620px){.grid{grid-template-columns:1fr}.kw{margin-left:0}}
-  section{background:#fff;border-radius:22px;padding:20px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
-  h2{margin:0 0 14px;font-size:15px;letter-spacing:.5px;color:var(--basalt-m)}
-  h2 i{font-style:normal;color:var(--tangerine)}
+  .kw b{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:14px}
+  .grid{display:grid;grid-template-columns:.92fr .9fr 1fr 1.05fr;gap:14px;align-items:start}
+  @container (max-width:1100px){.grid{grid-template-columns:1fr 1fr}}
+  @container (max-width:640px){.grid{grid-template-columns:1fr}.kw{margin-left:0}}
+  section{background:#fff;border-radius:22px;padding:16px}
+  h2{margin:0 0 12px;font-size:14px;letter-spacing:.4px;color:var(--ink-m)}
+  h2 i{font-style:normal;color:var(--btn);margin-right:4px}
+  .lead{margin:0 0 12px;font-size:13px;color:var(--ink-m)}
 
-  /* 색 */
-  .sw{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  .chip{border-radius:16px;overflow:hidden;border:1px solid #0001}
-  .chip .c{height:74px;display:flex;align-items:flex-end;padding:8px 10px;font-size:22px}
-  .chip .t{padding:8px 10px;font-size:13px}
-  .chip .t b{display:block;font-size:15px}
-  .chip .t code{color:var(--basalt-m);font-size:12px}
-  .status{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-  .tag{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
-  .tag.ok{background:var(--ok-l);color:#1E7A44}
-  .tag.wait{background:var(--tangerine-l);color:#A34F0E}
-  .tag.off{background:var(--gray-l);color:#5B6266}
-  .note{font-size:12.5px;color:var(--basalt-m);margin:10px 0 0}
+  /* 01 색 */
+  .sw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chip{border-radius:16px;overflow:hidden;border:1px solid #0000001a}
+  .chip .c{height:40px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font-size:20px}
+  .chip .c small{font-size:12px;font-weight:800;color:#fff;background:#0007;border-radius:6px;padding:1px 6px}
+  .chip .t{padding:6px 10px;font-size:13px;color:var(--ink-m)}
+  .chip .t b{display:block;font-size:15px;color:var(--ink)}
+  .chip code{font-size:12px}
+  .btncolors{display:flex;gap:8px;margin-top:12px}
+  .btncolors div{flex:1;border-radius:12px;color:#fff;font-weight:800;font-size:13px;padding:10px;text-align:center}
+  .btncolors small{display:block;font-weight:600;font-size:12px}
+  .status{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .tag{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .tag.ok{background:var(--ok-l);color:#1B6E3D}
+  .tag.wait{background:var(--tan-l);color:#8A3F06}
+  .tag.info{background:var(--sea-l);color:#0F5A5F}
+  .note{font-size:13px;color:var(--ink-m);margin:10px 0 0}
 
-  /* 버튼 */
-  .btns{display:flex;flex-direction:column;gap:10px}
-  .btn{font:inherit;font-weight:800;font-size:17px;border-radius:16px;padding:14px 16px;border:0;cursor:pointer;text-align:center}
-  .btn.primary{background:var(--btn);color:#fff;box-shadow:0 4px 0 var(--btn-d)}
-  .btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-d)}
-  .btn.sea{background:var(--sea-btn);color:#fff}
-  .btn.line{background:#fff;color:var(--basalt);border:2px solid var(--basalt)}
-  .btn.ghost{background:var(--gray-l);color:var(--basalt-m);font-size:15px;padding:10px}
-  .row{display:flex;gap:8px}.row .btn{flex:1}
+  /* 02 버튼과 카드 */
+  .btn{display:block;width:100%;font:inherit;line-height:1.2;font-weight:800;font-size:16px;border-radius:16px;padding:0 14px;min-height:50px;border:0;cursor:pointer;text-align:center}
+  .btn.p{background:var(--btn);color:#fff;box-shadow:0 4px 0 var(--btn-d)}
+  .btn.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-d)}
+  .btn.s{background:var(--sea-btn);color:#fff}
+  .btn.l{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  .btn.g{background:var(--gray-l);color:var(--ink);font-size:14px;min-height:46px}
+  .row{display:flex;gap:8px;margin-top:8px}.row .btn{flex:1;white-space:nowrap;padding:0 8px;font-size:15px}
+  .btn+.btn{margin-top:8px}.row .btn+.btn{margin-top:0}
+  .card{background:var(--cream);border-radius:18px;padding:12px 14px;border:1px solid #0000000f;margin-top:10px;position:relative;overflow:hidden}
+  .card h3{margin:0;font-size:16px}
+  .card .en{font-size:12.5px;color:var(--ink-m);font-weight:600}
+  .card p{margin:3px 0 0;font-size:13.5px;color:var(--ink-m)}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .place{display:flex;gap:10px;align-items:flex-start}
+  .place .no{flex:0 0 28px;height:28px;border-radius:50%;background:var(--btn);color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px}
+  .place .b{flex:1;min-width:0}
+  .swap{border:0;background:var(--tan-l);color:#8A3F06;font:inherit;font-weight:800;border-radius:12px;padding:0 12px;min-height:44px;font-size:13.5px;white-space:nowrap}
+  .swap.q{background:#fff;border:1.5px solid #0002;color:var(--ink-m);width:44px;padding:0;font-size:19px}
+  .place.warn{padding-left:20px;background:#FFFBF5}
+  .place.warn:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--btn)}
+  .place.warn .no{background:#fff;color:var(--btn);border:2px solid var(--btn)}
+  .bus{background:var(--sea-btn);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;margin-top:10px}
+  .bus .big{font-size:28px;font-weight:900;letter-spacing:-1px}
+  .bus small{display:block;font-size:12.5px}
+  .mine{display:flex;gap:12px;align-items:center}
+  .mine .n{flex:0 0 52px;height:52px;border-radius:14px;background:var(--sea-l);color:#0F5A5F;display:grid;place-items:center;text-align:center;line-height:1.05}
+  .mine .n b{font-size:20px;display:block}.mine .n small{font-size:12px;font-weight:700}
 
-  /* 카드 */
-  .card{border-radius:18px;padding:14px 16px;background:var(--cream);border:1px solid #0000000f;margin-bottom:10px}
-  .card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .card h3{margin:0;font-size:18px}
-  .card p{margin:6px 0 0;font-size:14px;color:var(--basalt-m)}
-  .card .big{font-size:30px;font-weight:900;color:var(--sea);letter-spacing:-1px;line-height:1.1}
-  .card .why{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .card .why span{font-size:12px;background:#fff;border-radius:8px;padding:2px 8px;border:1px solid #0001}
-  .card.off{background:#F6F6F6;opacity:.85}
-  .card.off h3{text-decoration:line-through;text-decoration-color:#0005}
-  .card.bus{background:var(--sea-l)}
-  .src{font-size:11.5px;color:var(--gray);margin-top:6px}
-
-  /* 콕이 안내 */
-  .guide .who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  .guide .who p{margin:0;font-size:13.5px;color:var(--basalt-m)}
-  .guide .who b{display:block;color:var(--basalt);font-size:17px}
-  .msg{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
-  .msg .av{flex:0 0 38px}
-  .bubble{background:var(--cream);border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:15px;border:1px solid #0000000f}
-  .bubble small{display:block;color:var(--basalt-m);font-size:12px;margin-bottom:2px}
-  .bubble .act{display:flex;gap:6px;margin-top:8px}
-  .bubble .act button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:6px 10px;border:0;cursor:pointer}
-  .bubble .act .y{background:var(--btn);color:#fff}
-  .bubble .act .n{background:#fff;border:1px solid #0002}
+  /* 03 콕이 안내 */
+  .who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .who p{margin:0;font-size:13.5px;color:var(--ink-m)}
+  .who b{display:block;color:var(--ink);font-size:16px}
+  .msg{display:flex;gap:9px;align-items:flex-start;margin-bottom:10px}
+  .msg svg{flex:0 0 34px}
+  .bubble{background:var(--cream);border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:14.5px;border:1px solid #0000000f}
+  .bubble small{display:block;color:var(--ink-m);font-size:12px;font-weight:700;margin-bottom:1px}
+  .bubble.alert{border:2px solid var(--btn);background:#FFFBF5}
+  .bubble .acts{display:flex;gap:6px;margin-top:7px}
+  .bubble .acts span{font-size:13px;font-weight:800;border-radius:10px;padding:6px 10px}
+  .bubble .y{background:var(--btn);color:#fff}.bubble .n{background:var(--gray-l)}
   .bubble.en{background:#F2F6F7}
-  .jeju{color:var(--tangerine-d);font-weight:800}
+  .jj{color:var(--btn);font-weight:800}
+  .push{background:#2F3437;border-radius:18px;padding:12px;margin-top:12px}
+  .push .lbl{color:#fffc;font-size:12px;font-weight:700;margin-bottom:6px}
+  .noti{display:flex;gap:10px;align-items:flex-start;background:#ffffffe6;border-radius:14px;padding:9px 11px;font-size:13.5px}
+  .noti+.noti{margin-top:6px}
+  .noti svg{flex:0 0 30px;border-radius:22%}
+  .noti b{display:flex;justify-content:space-between;font-size:12.5px}
+  .noti b span{font-weight:600;color:var(--ink-m)}
 
-  .avoid{margin-top:18px;background:var(--basalt);color:#fff;border-radius:22px;padding:18px 20px}
-  .avoid h2{color:#fff9}
-  .avoid ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px}
-  .avoid li{font-size:14px;padding-left:22px;position:relative}
-  .avoid li:before{content:"✕";position:absolute;left:0;color:var(--tangerine);font-weight:900}
-  footer{margin-top:14px;font-size:12px;color:var(--basalt-m);text-align:center}
+  .avoid{margin-top:14px;background:var(--ink);color:#fff;border-radius:22px;padding:12px 20px;display:flex;gap:18px;align-items:center}
+  .avoid h2{color:#ffffffb3;margin:0;flex:0 0 auto}
+  .avoid ul{flex:1;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 16px}
+  @container (max-width:1100px){.avoid ul{grid-template-columns:1fr 1fr}}
+  @container (max-width:640px){.avoid{display:block}.avoid h2{margin-bottom:8px}.avoid ul{grid-template-columns:1fr}}
+  .avoid li{font-size:13px;padding-left:22px;position:relative}
+  .avoid li:before{content:"✕";position:absolute;left:0;color:var(--tan);font-weight:900}
+  footer{margin-top:8px;font-size:12.5px;color:var(--ink-m);text-align:center}
 </style>
 </head>
 <body>
 <div class="board">
 
   <header>
-    <svg width="64" height="64" viewBox="0 0 64 64" aria-label="콕이">
-      <circle cx="32" cy="34" r="24" fill="#8DBF4A"/>
-      <path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/>
-      <circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/>
-      <path d="M54 30l9 3-9 3z" fill="#F28C28"/>
-      <path d="M14 30c-6-2-10 2-10 6 4-2 7-2 10-1z" fill="#6E9E35"/>
-    </svg>
+    <svg class="icon" width="72" height="72" viewBox="0 0 64 64" role="img" aria-label="제주콕 앱 아이콘"><rect width="64" height="64" rx="14" fill="#F28C28"/><circle cx="30" cy="35" r="20" fill="#8DBF4A"/><path d="M15 39c5 10 25 12 31 0-5 5-25 5-31 0z" fill="#F6E7A8"/><circle cx="37" cy="29" r="7" fill="#fff"/><circle cx="38.5" cy="29" r="3.4" fill="#2F3437"/><circle cx="39.6" cy="27.8" r="1" fill="#fff"/><path d="M49 30l10 3.5-10 3.5z" fill="#B45309"/></svg>
     <div>
       <h1>제주<span>콕</span> 콘셉트 보드</h1>
-      <p class="slogan">콕 집어 주는 제주 친구 · "헛걸음 없이, 콕 집어 줄게예"</p>
+      <p class="store">콕 집어 주는 제주 친구 · 스토어: <b>제주콕 – 헛걸음 없는 제주 여행 일정</b> · 모바일 앱</p>
     </div>
     <div class="kw"><b>믿음직한</b><b>다정한</b><b>제주다운</b></div>
   </header>
@@ -109,61 +125,75 @@
   <div class="grid">
 
     <section>
-      <h2><i>01</i> 어울리는 색</h2>
+      <h2><i>01</i>어울리는 색</h2>
       <div class="sw">
-        <div class="chip"><div class="c" style="background:var(--tangerine)">🍊</div><div class="t"><b>감귤 주황</b>강조 · 장식<br><code>#F28C28</code> · 버튼은 진하게 <code>#B45309</code></div></div>
-        <div class="chip"><div class="c" style="background:var(--sea)">🌊</div><div class="t"><b>바다 청록</b>지도 · 이동 · 버스<br><code>#1E8C93</code> · 버튼은 <code>#177178</code></div></div>
-        <div class="chip"><div class="c" style="background:var(--basalt)">🪨</div><div class="t"><b>현무암 회색</b>글자 · 테두리<br><code>#2F3437</code></div></div>
-        <div class="chip"><div class="c" style="background:var(--cream)">☀️</div><div class="t"><b>따뜻한 흰색</b>바탕 · 카드<br><code>#FFF8EF</code></div></div>
+        <div class="chip"><div class="c" style="background:var(--tan)">🍊<small>강조</small></div><div class="t"><b>감귤 주황</b>아이콘 · 강조<br><code>#F28C28</code></div></div>
+        <div class="chip"><div class="c" style="background:var(--sea)">🌊<small>이동</small></div><div class="t"><b>바다 청록</b>지도 · 버스<br><code>#1E8C93</code></div></div>
+        <div class="chip"><div class="c" style="background:var(--ink)">🪨<small>글자</small></div><div class="t"><b>현무암 회색</b>글자 · 테두리<br><code>#2F3437</code></div></div>
+        <div class="chip"><div class="c" style="background:var(--cream)">☀️<small>바탕</small></div><div class="t"><b>따뜻한 흰색</b>바탕 · 카드<br><code>#FFF8EF</code></div></div>
       </div>
-      <div class="status">
-        <span class="tag ok">● 영업 중</span><span class="tag wait">● 대기 40분</span><span class="tag off">● 오늘 쉬어요</span>
+      <div class="btncolors">
+        <div style="background:var(--btn)">버튼 주황<small>#B45309 · 대비 5.0</small></div>
+        <div style="background:var(--sea-btn)">버튼 청록<small>#177178 · 대비 5.7</small></div>
       </div>
-      <p class="note">상태는 색만으로 구분하지 않고 글자를 꼭 함께 써요.</p>
+      <p class="note">흰 글자를 얹는 버튼은 진한 색을 써요. 감귤 주황은 글자 없는 강조에만 써요.</p>
+      <div class="status"><span class="tag ok">✓ 걷기 좋음</span><span class="tag wait">⚠️ 출입 확인 필요</span><span class="tag info">🥾 꼭대기 25분</span></div>
     </section>
 
     <section>
-      <h2><i>02</i> 버튼과 카드</h2>
-      <div class="btns">
-        <button class="btn primary">콕! 대신 여기로 바꾸기</button>
-        <div class="row"><button class="btn sea">🚌 가는 길</button><button class="btn line">일정에 담기</button></div>
-        <button class="btn ghost">가 보니 쉬는 날이었어요 (제보)</button>
+      <h2><i>02</i>버튼</h2>
+      <p class="lead">폰 한 손 기준 · 터치 영역 44pt 이상 · 주 버튼은 화면 아래 고정</p>
+      <button class="btn p">콕! 대신 갈 곳 찾기</button>
+      <div class="row"><button class="btn s">🚌 가는 길</button><button class="btn l">일정에 담기</button></div>
+      <button class="btn g">가 보니 닫혀 있었어요 (제보)</button>
+      <div class="row"><button class="swap" style="flex:1">콕! 바꾸기</button><button class="swap q" aria-label="바꾸기">⇄</button></div>
+      <p class="note">막힌 곳에만 주황 <b>콕! 바꾸기</b>, 나머지는 작은 ⇄ 버튼으로 낮춰요.</p>
+      <div class="push">
+        <div class="lbl">🔒 푸시 알림 · 헛걸음 막을 때만 · 제주어 없이 짧게</div>
+        <div class="noti"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#F28C28"/><circle cx="30" cy="35" r="20" fill="#8DBF4A"/><circle cx="37" cy="29" r="7" fill="#fff"/><circle cx="38.5" cy="29" r="3.4" fill="#2F3437"/><path d="M49 30l10 3.5-10 3.5z" fill="#B45309"/></svg>
+          <div><b>제주콕 <span>8:00</span></b>8:30에 나가면 8:42 버스를 딱 타요.</div></div>
       </div>
-      <div style="height:14px"></div>
-      <div class="card off">
-        <div class="top"><h3>OO 카페</h3><span class="tag off">오늘 쉬어요</span></div>
-        <p>매주 수요일 정기 휴무</p>
+    </section>
+
+    <section>
+      <h2><i>03</i>카드</h2>
+      <div class="bus" style="margin-top:0"><div class="big">8:42</div><div><b>8:30에 나가면 딱 맞아요</b><small>다음 버스 카드 · 시간은 예시</small></div></div>
+      <div class="card place warn">
+        <div class="no">2</div>
+        <div class="b"><h3>용눈이오름 <span class="en">Yongnuni Oreum</span></h3><p>다랑쉬오름 근처, 제주 동쪽</p>
+          <div class="meta"><span class="tag wait">⚠️ 출입 확인 필요</span><span class="tag info">🥾 20분</span></div></div>
+        <button class="swap">콕! 바꾸기</button>
       </div>
-      <div class="card">
-        <div class="top"><h3>△△ 북카페</h3><span class="tag ok">영업 중</span></div>
-        <p>실내 · 걸어서 5분 · 대기 없음</p>
-        <div class="why"><span>📍 가까워요</span><span>⏱ 대기 없음</span><span>☔ 실내</span></div>
-        <div class="src">영업 정보 확인: 오늘 9:10 · 방문자 제보</div>
+      <div class="card place">
+        <div class="no">3</div>
+        <div class="b"><h3>아부오름 <span class="en">Abu Oreum</span></h3><p>제주 동쪽 중산간</p>
+          <div class="meta"><span class="tag ok">✓ 걷기 좋음</span><span class="tag info">🥾 10분</span></div></div>
+        <button class="swap q" aria-label="바꾸기">⇄</button>
       </div>
-      <div class="card bus">
-        <div class="top"><h3>다음 버스</h3><span class="tag ok">8:30에 나가요</span></div>
-        <div class="big">8:42</div>
-        <p>정류장까지 걸어서 6분 · 그다음 9:20</p>
+      <div class="card mine">
+        <div class="n"><b>1</b><small>건</small></div>
+        <div><h3>내 제보</h3><p>내 제보 1건이 오늘 12명에게 보였어요. 고맙수다! <span style="font-size:12px">(시연 숫자)</span></p></div>
       </div>
     </section>
 
     <section class="guide">
-      <h2><i>03</i> 콕이의 안내 문구</h2>
+      <h2><i>04</i>콕이의 안내 문구</h2>
       <div class="who">
-        <svg width="46" height="46" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg>
-        <p><b>콕이 · 제주 동박새</b>다정한 해요체 + 제주어 한 스푼 (인사·끝맺음에만)</p>
+        <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg>
+        <p><b>콕이 · 제주 동박새</b>다정한 해요체 + 제주어 한 스푼 (인사·끝맺음, 한 화면에 한 번)</p>
       </div>
 
-      <div class="msg"><div class="av"><svg width="38" height="38" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg></div><div class="bubble"><small>첫 인사</small><span class="jeju">혼저옵서예!</span> 오늘 하루, 제가 콕 집어 드릴게요.</div></div>
+      <div class="msg"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg>
+        <div class="bubble"><small>첫 실행</small><span class="jj">혼저옵서예!</span> 질문 두 개만 하고 바로 하루를 짜 드릴게요.</div></div>
 
-      <div class="msg"><div class="av"><svg width="38" height="38" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg></div><div class="bubble"><small>가려던 곳이 쉴 때</small>앗, OO 카페는 오늘 쉬는 날이에요. 대신 5분 거리 북카페 <span class="jeju">어때예?</span>
-        <div class="act"><button class="y">콕! 바꿀게요</button><button class="n">다른 곳 보기</button></div></div></div>
+      <div class="msg"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg>
+        <div class="bubble alert"><small>⚠️ 갈 곳이 막혔을 때</small>용눈이오름은 지금 출입이 막혀 있을 수 있어요. 대신 여기 <span class="jj">어때예?</span>
+          <div class="acts"><span class="y">콕! 바꾸기</span><span class="n">자세히</span></div></div></div>
 
-      <div class="msg"><div class="av"><svg width="38" height="38" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg></div><div class="bubble"><small>비 올 때</small>비 오네요. 실내 장소로 일정을 다시 짰어요. 바뀐 곳은 2곳이에요.</div></div>
 
-      <div class="msg"><div class="av"><svg width="38" height="38" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg></div><div class="bubble"><small>버스 알림</small>8:42 버스예요. 8:30에 나가면 딱 맞아요.</div></div>
+      <div class="msg"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg>
+        <div class="bubble en"><small>영어 화면 (제주어 없이)</small>Yongnuni Oreum may be closed now. How about this place instead?</div></div>
 
-      <div class="msg"><div class="av"><svg width="38" height="38" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#8DBF4A"/><path d="M14 38c6 12 30 14 38 0-6 6-30 6-38 0z" fill="#F6E7A8"/><circle cx="40" cy="28" r="7.5" fill="#fff"/><circle cx="41" cy="28" r="3.6" fill="#2F3437"/><path d="M54 30l9 3-9 3z" fill="#F28C28"/></svg></div><div class="bubble en"><small>영어 화면 (제주어 없이)</small>This café is closed today. How about a book café 5 min away?</div></div>
     </section>
 
   </div>
@@ -171,16 +201,18 @@
   <div class="avoid">
     <h2>피해야 할 것</h2>
     <ul>
-      <li>확인 안 된 영업 정보를 확실한 것처럼 보여 주기</li>
-      <li>문장마다 제주어 넣기, 외국인 화면에 제주어</li>
-      <li>질문이 많은 첫 화면 (처음 질문은 2개까지)</li>
-      <li>차로만 갈 수 있는 곳을 먼저 추천하기</li>
-      <li>광고처럼 돈 낸 가게를 위에 올리기</li>
-      <li>정보를 가리거나 자주 튀어나오는 캐릭터</li>
+      <li>확인 안 된 정보를 확실한 듯</li>
+      <li>광고 푸시, 같은 알림 두 번</li>
+      <li>가입 먼저, 권한 한꺼번에</li>
+      <li>문장마다 제주어</li>
+      <li>렌터카 기준 추천</li>
+      <li>돈 낸 곳을 위로</li>
+      <li>순위·포인트로 제보 부추기기</li>
+      <li>정보를 가리는 캐릭터</li>
     </ul>
   </div>
 
-  <footer>docs/콘셉트.md 바탕 · 화면 속 장소·시간은 예시예요 · 숫자 근거는 연습용 가상 응답 50개로, 실제 조사 결과처럼 인용하지 마세요.</footer>
+  <footer>docs/콘셉트.md 바탕 · 장소·시간·숫자는 예시예요 · 근거 숫자는 연습용 가상 응답 50개로, 실제 조사 결과처럼 인용하지 마세요.</footer>
 </div>
 </body>
 </html>
