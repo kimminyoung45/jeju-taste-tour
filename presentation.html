@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주를 맛보고, 콕 집다 — 작업 발표</title>
+<style>
+  :root {
+    --tang: #f07f1e; --tang-d: #c95f0a; --tang-l: #fff1e3;
+    --sea: #1f7a8c; --sea-d: #155e6c; --sea-l: #e6f3f5;
+    --leaf: #4f9a5b; --leaf-l: #eaf6ec;
+    --berry: #b0437a; --intl: #6a4fd8; --intl-l: #f1edff;
+    --red: #d93a3a; --red-l: #fdecec;
+    --ink: #1f2a2e; --muted: #5e6b70; --line: #ece3d7;
+    --paper: #fffaf3; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1c2427; overflow: hidden; }
+  body { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink); }
+
+  /* 16:9 무대를 화면에 맞춰 키우고 줄여요 */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide {
+    position: absolute; inset: 0; padding: 56px 72px 60px; overflow: hidden;
+    background:
+      radial-gradient(700px 260px at 0% 0%, #ffe6cc 0%, transparent 70%),
+      radial-gradient(600px 260px at 100% 100%, #d9eff3 0%, transparent 70%),
+      var(--paper);
+    opacity: 0; visibility: hidden; transition: opacity .35s ease, transform .35s ease; transform: translateX(24px);
+    display: flex; flex-direction: column;
+  }
+  .slide.active { opacity: 1; visibility: visible; transform: none; }
+  .slide.prev { transform: translateX(-24px); }
+
+  /* 글자 */
+  .kicker { font-size: 18px; font-weight: 800; color: var(--tang); letter-spacing: .5px; margin: 0 0 6px; }
+  .slide h1 { font-size: 64px; line-height: 1.15; margin: 0; letter-spacing: -1.5px; }
+  .slide h2 { font-size: 40px; line-height: 1.2; margin: 0 0 18px; letter-spacing: -1px; }
+  .slide h3 { font-size: 22px; margin: 0 0 8px; }
+  .slide p, .slide li { font-size: 21px; line-height: 1.55; }
+  .muted { color: var(--muted); }
+  .small { font-size: 16px !important; }
+  .tiny { font-size: 14px !important; }
+  b.o { color: var(--tang-d); } b.s { color: var(--sea); } b.r { color: var(--red); }
+  .grow { flex: 1; min-height: 0; }
+
+  /* 레이아웃 */
+  .row { display: flex; gap: 24px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .center { align-items: center; justify-content: center; text-align: center; }
+
+  .card { background: var(--card); border-radius: 18px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(31,42,46,.07); border: 1px solid var(--line); }
+  .card h3 { font-size: 21px; }
+  .card p { font-size: 17px; margin: 4px 0 0; }
+  .card.o { border-top: 6px solid var(--tang); } .card.s { border-top: 6px solid var(--sea); }
+  .card.g { border-top: 6px solid var(--leaf); } .card.b { border-top: 6px solid var(--berry); }
+  .card.i { border-top: 6px solid var(--intl); } .card.r { border-top: 6px solid var(--red); }
+  .card .em { font-size: 34px; line-height: 1; }
+
+  .stat { text-align: center; }
+  .stat .n { font-size: 60px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+  .stat .l { font-size: 17px; color: var(--muted); margin-top: 8px; }
+  .n.o { color: var(--tang); } .n.s { color: var(--sea); } .n.g { color: var(--leaf); } .n.b { color: var(--berry); }
+
+  .pill { display: inline-block; font-size: 15px; font-weight: 700; border-radius: 999px; padding: 3px 12px; background: var(--tang-l); color: var(--tang-d); margin: 0 6px 6px 0; }
+  .pill.s { background: var(--sea-l); color: var(--sea-d); } .pill.g { background: var(--leaf-l); color: var(--leaf); }
+  .pill.i { background: var(--intl-l); color: var(--intl); } .pill.r { background: var(--red-l); color: var(--red); }
+  .pill.dash { background: #fff; border: 2px dashed #e9b682; color: #a7651f; }
+
+  .warn { margin-top: auto; font-size: 14px; color: var(--muted); background: #fff; border: 1px dashed #e5cfb3; border-radius: 10px; padding: 6px 12px; align-self: flex-start; }
+  .warn::before { content: "⚠ "; }
+
+  /* 표 */
+  table.t { border-collapse: collapse; width: 100%; font-size: 18px; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 18px rgba(31,42,46,.06); }
+  table.t th { background: var(--sea); color: #fff; text-align: left; padding: 10px 14px; font-size: 16px; }
+  table.t td { padding: 9px 14px; border-bottom: 1px solid #f0e8de; }
+  table.t tr:last-child td { border-bottom: 0; }
+
+  /* 막대 그래프 */
+  .bars { display: grid; gap: 12px; }
+  .bar { display: grid; grid-template-columns: 210px 1fr 64px; align-items: center; gap: 12px; font-size: 18px; }
+  .bar .track { height: 26px; background: #f2ebe2; border-radius: 999px; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f7a046, var(--tang)); }
+  .bar .fill.s { background: linear-gradient(90deg, #4fb3c4, var(--sea)); }
+  .bar b { text-align: right; }
+
+  /* 단계 화살표 */
+  .steps { display: flex; align-items: stretch; gap: 0; }
+  .steps .st { flex: 1; background: #fff; border: 2px solid var(--sea); border-radius: 16px; padding: 14px; text-align: center; position: relative; }
+  .steps .st .em { font-size: 34px; }
+  .steps .st b { display: block; font-size: 19px; margin-top: 4px; }
+  .steps .st span { font-size: 15px; color: var(--muted); }
+  .steps .ar { width: 34px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--sea); flex: none; }
+
+  /* 표지 */
+  .cover { background: linear-gradient(135deg, #f7953a 0%, #f07f1e 40%, #1f7a8c 100%); color: #fff; }
+  .cover h1 { font-size: 76px; }
+  .cover .kicker { color: #fff3e3; }
+  .cover .who { margin-top: auto; font-size: 22px; opacity: .95; }
+  .cover .deco { position: absolute; right: -40px; top: 40px; font-size: 260px; opacity: .18; transform: rotate(-12deg); }
+  .part { background: linear-gradient(135deg, #1f7a8c, #155e6c); color: #fff; justify-content: center; }
+  .part .num { font-size: 120px; font-weight: 900; opacity: .25; line-height: 1; }
+  .part h2 { font-size: 60px; color: #fff; }
+  .part p { color: #d8eef2; font-size: 24px; }
+  .part.o { background: linear-gradient(135deg, #f7953a, #c95f0a); }
+  .part.o p { color: #fff1e3; }
+
+  /* 이미지 */
+  .imgbox { background: #fff; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(31,42,46,.07); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .imgbox img { max-width: 100%; max-height: 100%; display: block; }
+
+  /* 페르소나 */
+  .persona { background: #fff; border-radius: 18px; padding: 16px 18px; border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(31,42,46,.06); }
+  .persona .face { font-size: 36px; }
+  .persona h3 { font-size: 20px; margin: 4px 0 0; }
+  .persona .g { font-size: 14px; color: var(--muted); }
+  .persona q { display: block; font-size: 15.5px; margin-top: 8px; color: var(--ink); line-height: 1.45; quotes: "“" "”"; }
+  .persona .bad { margin-top: 8px; font-size: 14.5px; color: var(--red); line-height: 1.4; }
+
+  /* 휴대폰 화면 */
+  .phone { background: #fff; border: 3px solid #2b3437; border-radius: 26px; padding: 10px 9px 12px; box-shadow: 0 8px 20px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 6px; height: 100%; }
+  .phone .top { background: var(--sea); color: #fff; border-radius: 12px; padding: 6px 9px; font-size: 14px; font-weight: 800; }
+  .phone .it { border: 1px solid #e3ecee; border-radius: 9px; padding: 5px 8px; font-size: 12.5px; background: #fbfdfd; }
+  .phone .it.k { border-color: var(--intl); background: var(--intl-l); }
+  .phone .btn { margin-top: auto; background: var(--tang); color: #fff; border-radius: 999px; text-align: center; font-size: 12.5px; font-weight: 800; padding: 5px; }
+  .phone .goal { font-size: 12px; color: var(--muted); }
+  .phone-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .phone-wrap .cap { font-size: 14px; color: var(--muted); text-align: center; }
+  .phone-wrap .cap b { color: var(--ink); display: block; font-size: 17px; }
+
+  /* 노선도 미니 */
+  .mini-route { display: flex; align-items: center; margin: 10px 0 14px; }
+  .mini-route .d { width: 46px; height: 46px; border-radius: 50%; border: 6px solid var(--tang); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
+  .mini-route .d.x { border-style: dashed; border-color: #f2a964; }
+  .mini-route .l { flex: 1; height: 6px; background: var(--tang); }
+  .mini-route .l.x { background: none; border-top: 5px dashed #f2a964; height: 0; }
+  .mini-route .lab { position: absolute; }
+  .mini-mind { position: relative; height: 150px; margin: 6px 0 10px; }
+  .mini-mind .hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5fbccc, #1f7a8c 70%); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; box-shadow: 0 0 0 7px #d6eef2; z-index: 1; }
+  .mini-mind .leaf { position: absolute; background: #fff; border: 2px solid var(--sea); border-radius: 10px; padding: 3px 9px; font-size: 13.5px; font-weight: 700; z-index: 1; }
+  .mini-mind .leaf.x { border-style: dashed; border-color: #8cc5cf; }
+  .mini-mind svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mini-mind line { stroke: var(--sea); stroke-width: 4; }
+  .mini-mind line.x { stroke: #8cc5cf; stroke-dasharray: 7 6; }
+
+  /* 흐름 띠 */
+  .flow { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .flow .f { background: #fff; border: 2px solid var(--sea); border-radius: 12px; padding: 8px 10px; font-size: 15px; text-align: center; min-width: 0; flex: 1; position: relative; }
+  .flow .f.r { border-color: var(--red); background: var(--red-l); }
+  .flow .f.dm { border: 0; background: none; padding: 0; flex: 0 0 96px; }
+  .flow .f.dm div { width: 96px; height: 62px; background: #f4c04a; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; padding: 0 14px; line-height: 1.2; }
+  .flow .f.ok { border-color: var(--leaf); background: var(--leaf-l); }
+  .flow .f .pin { position: absolute; top: -12px; right: -8px; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .flow .f small { display: block; color: var(--muted); font-size: 12.5px; }
+  .flow .a { color: #9fb3b8; font-size: 20px; flex: none; }
+
+  /* 타임라인 */
+  .tl { display: flex; gap: 0; align-items: flex-start; margin-top: 8px; }
+  .tl .v { flex: 1; text-align: center; position: relative; padding-top: 34px; }
+  .tl .v::before { content: ""; position: absolute; top: 12px; left: 0; right: 0; height: 5px; background: var(--sea); }
+  .tl .v:first-child::before { left: 50%; } .tl .v:last-child::before { right: 50%; }
+  .tl .v::after { content: ""; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 5px solid var(--sea); }
+  .tl .v b { display: block; font-size: 19px; color: var(--sea-d); }
+  .tl .v span { display: block; font-size: 15px; color: var(--muted); padding: 0 8px; line-height: 1.4; }
+
+  /* 링크 */
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; }
+  .links a { display: block; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 16px; text-decoration: none; color: var(--ink); box-shadow: 0 3px 12px rgba(31,42,46,.05); }
+  .links a b { display: block; font-size: 18px; }
+  .links a span { font-size: 13.5px; color: var(--sea); word-break: break-all; }
+  .links a:hover { border-color: var(--tang); }
+
+  /* 화면 아래 조작 막대 */
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 5; }
+  #progress { height: 100%; width: 0; background: linear-gradient(90deg, var(--tang), var(--sea)); transition: width .3s; }
+  #nav { position: fixed; right: 14px; bottom: 12px; z-index: 6; display: flex; gap: 6px; align-items: center; opacity: .55; transition: opacity .2s; }
+  #nav:hover { opacity: 1; }
+  #nav button { border: 0; background: rgba(255,255,255,.92); color: var(--ink); border-radius: 10px; height: 34px; min-width: 34px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  #nav #count { background: rgba(255,255,255,.92); border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 700; }
+  .hint { position: absolute; left: 72px; bottom: 26px; font-size: 14px; opacity: .85; }
+
+  @media print {
+    html, body { overflow: visible; background: #fff; }
+    #stage { position: static; transform: none !important; }
+    .slide { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; width: 1280px; height: 720px; }
+    #ui, #nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <div class="deco">🍊</div>
+  <p class="kicker">제주 콘텐츠 AI 부트캠프 · 작업 발표</p>
+  <h1>제주를 맛보고,<br>콕 집다</h1>
+  <p style="font-size:26px;margin-top:18px;max-width:820px">스탬프 투어 기획부터 설문 조사, 여행 앱 설계, 업무 자동화 도구까지<br>이틀 동안 AI와 함께 만든 것들</p>
+  <p class="who">김민영 · 2026년 12월</p>
+  <p class="hint">→ 키나 스페이스바로 넘겨요 · F 전체 화면</p>
+</section>
+
+<!-- 2. 목차 -->
+<section class="slide">
+  <p class="kicker">CONTENTS</p>
+  <h2>오늘 이야기할 다섯 가지</h2>
+  <div class="grid5 grow" style="align-content:center">
+    <div class="card s"><div class="em">🌱</div><h3>1. Git과 GitHub</h3><p>설치부터 커밋, 브랜치, 공개 저장소까지</p></div>
+    <div class="card o"><div class="em">🗺️</div><h3>2. 투어 기획</h3><p>「맛보며 도는 제주 한 바퀴」 스탬프 투어</p></div>
+    <div class="card g"><div class="em">📊</div><h3>3. 설문과 리포트</h3><p>두 번의 설문, 웹·Excel·Word 리포트, 페르소나</p></div>
+    <div class="card b"><div class="em">📱</div><h3>4. 앱 「제주콕」 설계</h3><p>기능 목록, 메뉴 구조도, 이용 흐름도, 화면 목록</p></div>
+    <div class="card i"><div class="em">🛠️</div><h3>5. 자동화 도구</h3><p>Apps Script 구글 폼, 크롬 확장 프로그램</p></div>
+  </div>
+  <div class="steps" style="margin-top:22px">
+    <div class="st"><b>기획</b><span>무엇을 만들까</span></div><div class="ar">→</div>
+    <div class="st"><b>조사</b><span>여행자는 무엇이 불편할까</span></div><div class="ar">→</div>
+    <div class="st"><b>분석</b><span>누가, 왜</span></div><div class="ar">→</div>
+    <div class="st"><b>설계</b><span>어떤 화면으로</span></div><div class="ar">→</div>
+    <div class="st"><b>도구</b><span>반복 일은 자동으로</span></div>
+  </div>
+</section>
+
+<!-- 3. PART 1 -->
+<section class="slide part">
+  <div class="num">01</div>
+  <h2>Git과 GitHub</h2>
+  <p>모든 작업을 저장하고, 되돌리고, 인터넷에 올리는 방법을 익혔어요.</p>
+</section>
+
+<!-- 4. Git -->
+<section class="slide">
+  <p class="kicker">PART 1 · GIT</p>
+  <h2>작업마다 커밋하고, GitHub에 올려요</h2>
+  <div class="steps">
+    <div class="st"><div class="em">💻</div><b>Git 설치</b><span>이름·이메일 설정</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">📁</div><b>저장소 만들기</b><span>폴더를 Git으로 관리</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">✍️</div><b>커밋</b><span>오름소개.txt, oreums.json</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">🌿</div><b>브랜치·병합</b><span>따로 작업하고 합치기</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">☁️</div><b>푸시</b><span>GitHub 공개 저장소</span></div>
+  </div>
+  <div class="grid3 grow" style="margin-top:26px;align-content:start">
+    <div class="card stat"><div class="n s">2</div><div class="l">GitHub 저장소<br>day2-git · jeju-taste-tour</div></div>
+    <div class="card stat"><div class="n o">32</div><div class="l">커밋<br>(day2-git 18 + jeju-taste-tour 14, 발표자료 전)</div></div>
+    <div class="card stat"><div class="n g">5</div><div class="l">버전 태그<br>ext-v1.0.0 → ext-v1.2.0</div></div>
+  </div>
+  <p class="small muted" style="margin:14px 0 0">💡 "작업이 끝나면 내가 정한 한국어 제목으로 바로 커밋" 규칙을 정해 두어서, 모든 변경이 기록으로 남았어요.</p>
+</section>
+
+<!-- 5. PART 2 -->
+<section class="slide part o">
+  <div class="num">02</div>
+  <h2>맛보며 도는 제주 한 바퀴</h2>
+  <p>누구나 함께하는 지역 농산물 스탬프 투어 (1일차 기획)</p>
+</section>
+
+<!-- 6. 문제와 해결 -->
+<section class="slide">
+  <p class="kicker">PART 2 · 왜 이 투어인가</p>
+  <h2>"제주 농산물 = 감귤"에서 벗어나기</h2>
+  <div class="grid3 grow" style="align-content:center">
+    <div class="card r"><div class="em">🤔</div><h3>문제</h3><p>많은 여행객이 제주 농산물 하면 <b class="r">감귤만</b> 떠올려요.</p></div>
+    <div class="card s"><div class="em">🔎</div><h3>사실</h3><p>구좌 <b class="s">당근</b>, 우도 <b class="s">땅콩</b>, 한림 <b class="s">백년초</b>처럼 지역마다 대표 농산물이 달라요.</p></div>
+    <div class="card g"><div class="em">💡</div><h3>해결</h3><p>여섯 지역을 돌며 <b>맛보기·체험 미션</b>으로 스탬프를 모으고, 그 관심이 <b>지역 농산물 소비</b>로 이어지게 해요.</p></div>
+  </div>
+  <div class="row" style="margin-top:20px;gap:10px;flex-wrap:wrap">
+    <span class="pill">👧 어린이: 스탬프 모으기</span><span class="pill s">💑 청년·연인: 인증샷</span><span class="pill g">👨‍👩‍👧 가족: 제철 먹거리</span><span class="pill i">🧓 어르신: 천천히 걷는 코스</span>
+  </div>
+</section>
+
+<!-- 7. 코스 -->
+<section class="slide">
+  <p class="kicker">PART 2 · 코스</p>
+  <h2>구좌에서 한라산까지, 여섯 가지 맛</h2>
+  <div class="row grow">
+    <div class="imgbox" style="flex:1.1"><img src="투어지도_포스터시안_농산물그림.svg" alt="농산물 그림이 담긴 투어 지도 포스터 시안"></div>
+    <div style="flex:1">
+      <table class="t">
+        <tr><th>순서</th><th>지역</th><th>농산물</th><th>맛보기 미션</th></tr>
+        <tr><td>1</td><td>구좌읍</td><td>🥕 당근</td><td>당근 주스</td></tr>
+        <tr><td>2</td><td>우도</td><td>🥜 땅콩</td><td>땅콩 아이스크림</td></tr>
+        <tr><td>3</td><td>서귀포 효돈</td><td>🍊 감귤</td><td>갓 딴 귤</td></tr>
+        <tr><td>4</td><td>대정읍</td><td>🧄 마늘</td><td>마늘빵</td></tr>
+        <tr><td>5</td><td>한림읍</td><td>🌵 백년초</td><td>백년초 주스</td></tr>
+        <tr><td>6</td><td>한라산 일대</td><td>🍄 표고버섯</td><td>표고버섯 요리</td></tr>
+      </table>
+      <p class="small" style="margin-top:14px">지역마다 <b>맛보기 1 + 체험 1</b>을 하면 스탬프 1개. 6개를 모두 모으면 <b class="o">'제주 한 바퀴 맛 꾸러미'</b>를 받아요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 홍보물 -->
+<section class="slide">
+  <p class="kicker">PART 2 · AI로 만든 홍보물</p>
+  <h2>캐릭터·포스터·기획서·발표 자료</h2>
+  <div class="row grow">
+    <div class="imgbox" style="flex:1.2"><img src="농산물친구들_캐릭터시안.svg" alt="농산물 친구들 캐릭터 시안"></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="card o"><h3>🎨 캐릭터·포스터 시안 (SVG)</h3><p>농산물 친구들 캐릭터, 투어 지도 포스터 2종</p></div>
+      <div class="card s"><h3>📄 기획서 · 소개글</h3><p>docs/기획서.md, docs/소개글.md, 기획서 PPT</p></div>
+      <div class="card g"><h3>🎤 발표 자료 7장 + 대본</h3><p>4~5분 분량 발표 대본까지 함께</p></div>
+      <p class="tiny muted">브랜드명과 그림은 모두 직접 만든 것만 썼어요. 투어는 가상으로 기획했어요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. PART 3 -->
+<section class="slide part">
+  <div class="num">03</div>
+  <h2>설문 조사와 리포트</h2>
+  <p>"여행자는 무엇이 불편할까?" 두 번 물어보고, 숫자로 정리했어요.</p>
+</section>
+
+<!-- 10. 설문 두 번 -->
+<section class="slide">
+  <p class="kicker">PART 3 · 조사 방법</p>
+  <h2>설문 두 번, 응답 50개씩</h2>
+  <div class="grid2">
+    <div class="card s"><h3>1차 · 여행자 불편 조사</h3><p>10문항: 이동 수단, 가장 큰 불편, 미리 알았으면 좋았을 정보, 원하는 앱 기능, 사용 의향…</p><p style="margin-top:8px"><span class="pill s">→ 앱 「제주콕」 기획</span></p></div>
+    <div class="card o"><h3>2차 · 농산물·먹거리 여행</h3><p>10문항: 떠오르는 농산물, 들어 본 지역 농산물, 하고 싶은 체험, 스탬프 투어 참여, 다시 주문…</p><p style="margin-top:8px"><span class="pill">→ 스탬프 투어 기획 보완</span></p></div>
+  </div>
+  <div class="steps" style="margin-top:24px">
+    <div class="st"><div class="em">📝</div><b>설문지 작성</b><span>Markdown · Excel 양식</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">📋</div><b>구글 폼</b><span>손으로 · Apps Script로</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">🤖</div><b>가상 응답 50개</b><span>Apps Script로 제출</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">📊</div><b>리포트</b><span>웹 · Excel · Word</span></div>
+  </div>
+  <p class="warn">응답은 모두 Apps Script로 만든 연습용 가상 응답이에요. 실제 조사 결과처럼 인용하면 안 돼요.</p>
+</section>
+
+<!-- 11. 1차 결과 -->
+<section class="slide">
+  <p class="kicker">PART 3 · 1차 결과 (여행자 불편)</p>
+  <h2>헛걸음과 이동이 가장 큰 불편</h2>
+  <div class="row grow">
+    <div style="flex:1.2">
+      <h3>원하는 앱 기능</h3>
+      <div class="bars">
+        <div class="bar"><span>현지인 숨은 장소</span><div class="track"><div class="fill" style="width:44%"></div></div><b>44%</b></div>
+        <div class="bar"><span>자동 일정 짜기</span><div class="track"><div class="fill" style="width:42%"></div></div><b>42%</b></div>
+        <div class="bar"><span>실시간 대기 정보</span><div class="track"><div class="fill" style="width:40%"></div></div><b>40%</b></div>
+        <div class="bar"><span>이동 도우미</span><div class="track"><div class="fill" style="width:34%"></div></div><b>34%</b></div>
+      </div>
+      <h3 style="margin-top:22px">이런 게 불편했어요</h3>
+      <div class="bars">
+        <div class="bar"><span>이동 (가장 큰 불편)</span><div class="track"><div class="fill s" style="width:42%"></div></div><b>42%</b></div>
+        <div class="bar"><span>영업 여부 몰라 헛걸음</span><div class="track"><div class="fill s" style="width:42%"></div></div><b>42%</b></div>
+      </div>
+    </div>
+    <div style="flex:.8;display:grid;gap:14px;align-content:start">
+      <div class="card stat"><div class="n o">78%</div><div class="l">이런 앱을 쓰겠다</div></div>
+      <div class="card stat"><div class="n s">78%</div><div class="l">날씨 때문에 일정을 바꾼 적 있다</div></div>
+    </div>
+  </div>
+  <p class="warn">연습용 가상 응답 50개 기준</p>
+</section>
+
+<!-- 12. 1차 페르소나 -->
+<section class="slide">
+  <p class="kicker">PART 3 · 1차 대표 그룹과 페르소나</p>
+  <h2>네 그룹, 네 사람</h2>
+  <div class="grid4 grow">
+    <div class="persona"><div class="face">🎒</div><h3>김하늘 (29)</h3><div class="g">뚜벅이 자유 여행자 · 36%</div><q>버스 시간만 확실하면 혼자서도 충분히 다닐 수 있어요.</q><div class="bad">😣 다음 버스가 한 시간 뒤, 막차를 몰라 택시</div></div>
+    <div class="persona"><div class="face">💑</div><h3>이유나 (27)</h3><div class="g">감성 커플 여행자 · 32%</div><q>대기 없는 분위기 좋은 곳을 알고 싶어요.</q><div class="bad">😣 SNS 카페에서 한 시간 대기</div></div>
+    <div class="persona"><div class="face">👨‍👩‍👧</div><h3>최윤아 (41)</h3><div class="g">렌터카 가족 여행자 · 24%</div><q>비가 오면 아이들과 갈 실내 장소부터 찾느라 바빠요.</q><div class="bad">😣 비 예보에 급히 검색, 주차장 찾다 지침</div></div>
+    <div class="persona"><div class="face">🚌</div><h3>한영수 (58)</h3><div class="g">단체 투어 여행자 · 8%</div><q>한 번에 들어갈 식당과 화장실이 걱정이에요.</q><div class="bad">😣 20명이 들어갈 식당 찾기</div></div>
+  </div>
+  <p class="small" style="margin:14px 0 0">➡️ 가장 큰 두 그룹(뚜벅이 + 커플 = <b class="o">68%</b>)을 먼저 잡기로 했어요. <b>핵심 페르소나는 김하늘</b>이에요.</p>
+</section>
+
+<!-- 13. 2차 결과 -->
+<section class="slide">
+  <p class="kicker">PART 3 · 2차 결과 (농산물·먹거리)</p>
+  <h2>감귤 말고는 잘 몰라요. 그래도 해 보고 싶어요</h2>
+  <div class="grid3">
+    <div class="card stat"><div class="n o">70%</div><div class="l">'제주 농산물' 하면 감귤</div></div>
+    <div class="card stat"><div class="n g">68%</div><div class="l">스탬프 투어에 참여하겠다</div></div>
+    <div class="card stat"><div class="n s">54%</div><div class="l">여행 뒤 다시 주문하겠다</div></div>
+  </div>
+  <h3 style="margin-top:24px">대표 그룹</h3>
+  <div class="bars">
+    <div class="bar"><span>🎒 시장 맛보기 자유 여행자</span><div class="track"><div class="fill" style="width:42%"></div></div><b>42%</b></div>
+    <div class="bar"><span>🍊 수확 체험 가족</span><div class="track"><div class="fill" style="width:28%"></div></div><b>28%</b></div>
+    <div class="bar"><span>💑 감성 커플</span><div class="track"><div class="fill" style="width:20%"></div></div><b>20%</b></div>
+    <div class="bar"><span>🧳 특산물 쇼핑 단체</span><div class="track"><div class="fill" style="width:10%"></div></div><b>10%</b></div>
+  </div>
+  <p class="warn">연습용 가상 응답 50개 기준</p>
+</section>
+
+<!-- 14. 2차 페르소나 -->
+<section class="slide">
+  <p class="kicker">PART 3 · 2차 페르소나</p>
+  <h2>그룹마다 한 사람, 가장 불편한 순간</h2>
+  <div class="grid4 grow">
+    <div class="persona"><div class="face">🎒</div><h3>정우진 (24)</h3><div class="g">대학생 · 혼자 버스 3박 4일</div><div class="bad">😣 구좌 당근 주스를 사러 가려다 버스 길을 몰라 포기</div><q>버스 '3곳 미니 코스'와 시장 시식 지도가 있으면 좋겠어요.</q></div>
+    <div class="persona"><div class="face">🍊</div><h3>박서윤 (37)</h3><div class="g">은행원 · 7살 딸과 4박 5일</div><div class="bad">😣 비로 귤 따기 취소, 차 안에서 실내 체험 찾느라 30분</div><q>수확 체험 예약을 한곳에서, 비 오면 실내 체험 추천을.</q></div>
+    <div class="persona"><div class="face">💑</div><h3>오지민 (26)</h3><div class="g">쇼핑몰 마케터 · 연인과 2박 3일</div><div class="bad">😣 흩어진 농장 카페를 찾다가 해 질 녘 사진 시간 놓침</div><q>농장 카페·사진 명소 지도와 예쁜 굿즈를 원해요.</q></div>
+    <div class="persona"><div class="face">🧳</div><h3>강미숙 (61)</h3><div class="g">부녀회 총무 · 회원 15명과 함께</div><div class="bad">😣 대정 마늘 파는 곳도, 택배 되는 가게도 몰라 헤맴</div><q>단체용 직판장·택배 가게를 큰 글씨로 보고 싶어요.</q></div>
+  </div>
+  <p class="tiny muted" style="margin:12px 0 0">숫자는 리포트 안의 가상 응답 50개로 다시 세어 맞췄어요. 단체 그룹은 5명뿐이라 참고용이에요.</p>
+</section>
+
+<!-- 15. 리포트 결과물 -->
+<section class="slide">
+  <p class="kicker">PART 3 · 리포트</p>
+  <h2>한 번 분석해서, 세 가지 형식으로</h2>
+  <div class="grid3 grow" style="align-content:center">
+    <div class="card o"><div class="em">🌐</div><h3>웹 리포트</h3><p>문항별 그래프, 여행자 유형별 비교 히트맵, 핵심 인사이트 5가지, 대표 그룹 4가지, 'PDF로 저장' 버튼</p></div>
+    <div class="card g"><div class="em">📗</div><h3>Excel</h3><p>문항별 집계표. 숫자를 고치면 차트가 같이 바뀌어요.</p></div>
+    <div class="card s"><div class="em">📘</div><h3>Word</h3><p>분석·인사이트·그룹·페르소나를 표로 정리한 보고서</p></div>
+  </div>
+  <p class="small" style="margin-top:16px">GitHub Pages로 인터넷 주소를 만들어서, 링크 하나로 누구나 볼 수 있어요. 리포트를 다시 만드는 도구(PowerShell 스크립트)도 함께 저장했어요.</p>
+</section>
+
+<!-- 16. PART 4 -->
+<section class="slide part">
+  <div class="num">04</div>
+  <h2>여행 도우미 앱 「제주콕」</h2>
+  <p>지금 문을 열었고, 오래 기다리지 않고, 비가 와도 갈 수 있는 곳을 콕 집어 줘요.</p>
+</section>
+
+<!-- 17. 제주콕 -->
+<section class="slide">
+  <p class="kicker">PART 4 · 해결 방법</p>
+  <h2>두 가지만 묻고, 지금 갈 수 있는 곳만</h2>
+  <div class="grid5 grow" style="align-content:center">
+    <div class="card o"><div class="em">❓</div><h3>질문 2개</h3><p>누구와? 무엇으로? 답에 따라 추천이 바뀌어요.</p></div>
+    <div class="card s"><div class="em">🟢</div><h3>지금 갈 곳만</h3><p>오늘 영업, 지금 대기 줄, 주차를 한 화면에서</p></div>
+    <div class="card g"><div class="em">🗓️</div><h3>동선 대신 짜기</h3><p>버스 시간·운전 거리에 맞춘 하루 일정</p></div>
+    <div class="card b"><div class="em">🌧️</div><h3>날씨 먼저 알림</h3><p>비 예보면 일정 안에서 실내 장소를</p></div>
+    <div class="card i"><div class="em">🙋</div><h3>함께 고치기</h3><p>"가 보니 쉬는 날" 한 번에 제보</p></div>
+  </div>
+</section>
+
+<!-- 18. 기능 목록 -->
+<section class="slide">
+  <p class="kicker">PART 4 · 기능 목록</p>
+  <h2>꼭 필요 6개, 있으면 좋음 6개</h2>
+  <div class="grid2 grow">
+    <div class="card o">
+      <h3>✅ 꼭 필요 (첫 버전)</h3>
+      <p><span class="pill">처음 질문 2개</span><span class="pill">오늘 영업 확인·제보 42%</span><span class="pill">현지인 숨은 장소 44%</span><span class="pill">자동 일정 짜기 42%</span><span class="pill">실시간 대기 정보 40%</span><span class="pill">이동 도우미 34%</span></p>
+    </div>
+    <div class="card" style="border-top:6px dashed #f2a964">
+      <h3>⏳ 있으면 좋음 (다음·나중)</h3>
+      <p><span class="pill dash">날씨 맞춤 대안</span><span class="pill dash">동행 맞춤 식당</span><span class="pill dash">경비 기록·나누기</span><span class="pill dash">특산물·시장 정보</span><span class="pill dash">단체 모드</span><span class="pill dash">영어 안내</span></p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px">앱 기획서의 '먼저'를 '꼭 필요'로, '다음·나중'을 '있으면 좋음'으로 나눠 docs/기능목록.md로 정리했어요.</p>
+</section>
+
+<!-- 19. 메뉴 구조도 -->
+<section class="slide">
+  <p class="kicker">PART 4 · 메뉴 구조도 두 가지 안</p>
+  <h2>하루 순서 탭 vs 지도 한 화면</h2>
+  <div class="grid2 grow">
+    <div class="card o">
+      <h3>A안 · 하루 순서 탭 <span class="pill">🚌 버스 노선도</span></h3>
+      <div class="mini-route"><div class="d" style="border-color:var(--sea)">🚏</div><div class="l"></div><div class="d">🗓️</div><div class="l"></div><div class="d">🚌</div><div class="l"></div><div class="d">📍</div><div class="l x"></div><div class="d x">🙋</div></div>
+      <p class="small">앱 열기 → 오늘 일정 → 이동 → 지금 근처 → (내 여행)</p>
+      <p class="small">👍 김하늘의 하루 순서와 같고, 탭 3개로 단순해요<br>👎 근처를 보다 버스 시간을 보려면 탭을 오가요</p>
+    </div>
+    <div class="card s">
+      <h3>B안 · 지도 한 화면 <span class="pill s">🗺️ 마인드맵</span></h3>
+      <div class="mini-mind">
+        <svg><line x1="50%" y1="50%" x2="18%" y2="18%"/><line x1="50%" y1="50%" x2="82%" y2="18%"/><line x1="50%" y1="50%" x2="18%" y2="82%"/><line class="x" x1="50%" y1="50%" x2="82%" y2="82%"/></svg>
+        <div class="hub">지도 홈</div>
+        <div class="leaf" style="left:2%;top:4%">🔍 필터 칩</div><div class="leaf" style="right:2%;top:4%">✨ 코스·버스 버튼</div>
+        <div class="leaf" style="left:2%;bottom:4%">📋 장소 카드</div><div class="leaf x" style="right:2%;bottom:4%">☰ 메뉴 서랍</div>
+      </div>
+      <p class="small">👍 영업·대기·숨은 장소를 지도 한 장에서 봐요<br>👎 화면이 복잡하고 지도 데이터가 먼저 필요해요</p>
+    </div>
+  </div>
+  <p class="small" style="margin:14px 0 0">💡 <b>추천: A안으로 시작</b>하고, '지금 근처' 탭만 B안처럼 지도와 필터 칩으로 만들어요.</p>
+</section>
+
+<!-- 20. 이용 흐름도 -->
+<section class="slide">
+  <p class="kicker">PART 4 · 이용 흐름도</p>
+  <h2>둘째 날 아침, 비가 와요 🌧️</h2>
+  <p class="small muted" style="margin:-6px 0 18px">김하늘이 게스트하우스에서 앱을 열어 오늘 일정을 정하기까지 (8:00 → 8:20, A안 첫 버전 기준)</p>
+  <div class="flow">
+    <div class="f">🛏️ 앱 열기<small>8:00</small></div><span class="a">→</span>
+    <div class="f r"><span class="pin">1</span>오늘 일정<small>어디가 야외지?</small></div><span class="a">→</span>
+    <div class="f dm"><div>코스를<br>바꿀까?</div></div><span class="a">→</span>
+    <div class="f r"><span class="pin">2</span>장소 빼기<small>빈자리는 어디서?</small></div><span class="a">→</span>
+    <div class="f r"><span class="pin">3</span>지금 근처<small>숙소 기준만</small></div><span class="a">→</span>
+    <div class="f dm"><div>열었고<br>줄 짧나?</div></div><span class="a">→</span>
+    <div class="f r"><span class="pin">4</span>다시 짜기<small>눌러야 해?</small></div><span class="a">→</span>
+    <div class="f r"><span class="pin">5</span>이동<small>버스는 다른 탭</small></div><span class="a">→</span>
+    <div class="f ok">✅ 확정<small>8:20</small></div>
+  </div>
+  <div class="grid3" style="margin-top:26px">
+    <div class="card r"><h3>🔴 헤맬 지점 5곳</h3><p>그중 ②·③·⑤는 <b class="r">탭을 오가야 해서</b> 생겨요. A안의 단점과 같은 이유예요.</p></div>
+    <div class="card g"><h3>💡 고칠 방법</h3><p>야외·실내 표시, [바꾸기] 버튼, '오늘 동선 근처' 전환, 자동 다시 짜기, 일정에 첫 버스 시간</p></div>
+    <div class="card" style="border-top:6px dashed #f2a964"><h3>⏩ 점선 지름길</h3><p>날씨 맞춤 대안이 생기면 [실내 코스로 바꾸기] 한 번으로 끝나요.</p></div>
+  </div>
+</section>
+
+<!-- 21. 외국인 -->
+<section class="slide">
+  <p class="kicker">PART 4 · 외국인 여행자가 따라가면</p>
+  <h2>Mia는 세 곳에서 아예 막혀요</h2>
+  <div class="row grow">
+    <div class="persona" style="flex:0 0 300px;border:2px solid var(--intl);background:linear-gradient(160deg,#f3efff,#fff)">
+      <div class="face">🧳</div><h3>Mia Thompson (32)</h3><div class="g">호주 간호사 · 연인과 버스 · 한글을 못 읽음 (가상 인물)</div>
+      <q>Is this place open? Which stop do I get off at?</q>
+      <p class="tiny muted" style="margin-top:10px">근거: 영어로 답한 가상 응답 3명(6%) · 언어 불편 2명 · "menus and bus information in English"</p>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="gap:10px">
+        <div class="card r" style="flex:1"><h3>⛔ 앱 열기</h3><p>전부 한국어, 언어 바꿀 곳 없음</p></div>
+        <div class="card r" style="flex:1"><h3>⛔ 오늘 일정</h3><p>장소 이름이 한글뿐</p></div>
+        <div class="card r" style="flex:1"><h3>⛔ 이동</h3><p>정류장 이름·방송이 한국어</p></div>
+      </div>
+      <h3 style="margin:8px 0 0">🌏 A안에 더한 메뉴 5개</h3>
+      <p style="margin:0"><span class="pill i">🌐 언어 선택 · 첫 버전</span><span class="pill i">🔤 장소 이름 영·한 함께 · 첫 버전</span><span class="pill i">🪧 정류장 보여 주기 카드 · 첫 버전</span><span class="pill dash">🍽️ 영어 메뉴 필터 · 다음</span><span class="pill dash">✈️ 공항 가는 버스 · 다음</span></p>
+      <p class="tiny muted" style="margin:4px 0 0">응답이 3명뿐이라 실제 외국인 여행자에게 꼭 다시 물어봐야 해요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22. 화면 목록 -->
+<section class="slide">
+  <p class="kicker">PART 4 · 첫 버전 화면 목록</p>
+  <h2>처음 만들 화면 5개</h2>
+  <div class="grid5 grow">
+    <div class="phone-wrap"><div class="phone"><div class="top">시작</div><div class="it k">🌐 한국어 / English</div><div class="it">누구와? 혼자·친구·연인·가족</div><div class="it">무엇으로? 버스·렌터카</div><div class="btn">시작하기</div></div><div class="cap"><b>1 시작</b>한 번만 물어봐요 → 오늘 일정</div></div>
+    <div class="phone-wrap"><div class="phone"><div class="top">🗓️ 오늘 일정</div><div class="goal">8:42 버스 · 8:30에 나가요</div><div class="it k">Museum · 박물관 <small>실내</small></div><div class="it">동문시장 <small>버스 50분</small></div><div class="it">카페 <small>[바꾸기]</small></div><div class="btn">↻ 자동으로 다시 짰어요</div></div><div class="cap"><b>2 오늘 일정</b>첫 화면 → 근처·상세·이동</div></div>
+    <div class="phone-wrap"><div class="phone"><div class="top">📍 지금 근처</div><div class="goal">[지금 위치 / 오늘 동선]</div><div class="it">지금 열린 곳 · 대기 짧은 곳</div><div class="it">박물관 · 영업 중 · 대기 없음</div><div class="it">카페 · 대기 40분</div></div><div class="cap"><b>3 지금 근처</b>지금 갈 곳 → 장소 상세</div></div>
+    <div class="phone-wrap"><div class="phone"><div class="top">장소 상세</div><div class="it">오늘 9:00~18:00 영업</div><div class="it">지금 대기 없음</div><div class="it">가는 길: 버스 번호·시간</div><div class="btn">일정에 담기</div><div class="it" style="text-align:center">가 보니 쉬는 날이었어요</div></div><div class="cap"><b>4 장소 상세</b>담기·제보 → 일정·이동</div></div>
+    <div class="phone-wrap"><div class="phone"><div class="top">🚌 이동</div><div class="it">정류장까지 6분</div><div class="it">다음 버스 8:42 · 9:20</div><div class="it">막차 21:10</div><div class="it k">🪧 내릴 곳: 동문시장</div></div><div class="cap"><b>5 이동</b>다음 버스·내릴 곳 → 일정</div></div>
+  </div>
+  <p class="tiny muted" style="margin:10px 0 0">화면마다 목적, 꼭 들어갈 요소, 다음 화면을 docs/화면목록.md에 정리했어요. 보라색은 외국인 여행자를 위해 더한 요소예요. 화면 속 장소와 시간은 예시예요.</p>
+</section>
+
+<!-- 23. PART 5 -->
+<section class="slide part o">
+  <div class="num">05</div>
+  <h2>반복 일은 자동으로</h2>
+  <p>설문지를 구글 폼으로 옮기는 일을 스크립트와 확장 프로그램으로 줄였어요.</p>
+</section>
+
+<!-- 24. Apps Script -->
+<section class="slide">
+  <p class="kicker">PART 5 · Apps Script</p>
+  <h2>설문지 한 장 → 구글 폼 자동 생성</h2>
+  <div class="grid3 grow" style="align-content:center">
+    <div class="card s"><div class="em">📝</div><h3>설문지.md</h3><p>10문항 · 섹션 3개 · 기타 칸 · 최대 선택 수까지 Markdown으로 작성</p></div>
+    <div class="card o"><div class="em">⚙️</div><h3>create-survey-form.gs</h3><p>Apps Script를 실행하면 구글 폼이 문항·섹션·필수 여부까지 그대로 만들어져요.</p></div>
+    <div class="card g"><div class="em">📱</div><h3>survey.html</h3><p>휴대폰에서 바로 응답하는 모바일 설문 페이지도 따로 만들었어요.</p></div>
+  </div>
+  <p class="small muted">가상 응답 50개를 제출하는 스크립트도 Apps Script로 만들어 두 번의 설문에 썼어요.</p>
+</section>
+
+<!-- 25. 크롬 확장 -->
+<section class="slide">
+  <p class="kicker">PART 5 · 크롬 확장 프로그램</p>
+  <h2>엑셀 양식만 채우면, 열린 구글 폼에 자동 입력</h2>
+  <div class="steps">
+    <div class="st"><div class="em">⬇️</div><b>양식 받기</b><span>빈 양식 / 예시 양식</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">📗</div><b>엑셀로 작성</b><span>드롭다운으로 유형·필수 선택</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">⬆️</div><b>올리기</b><span>.xlsx 또는 .md</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">👀</div><b>미리 보기</b><span>문항·경고를 행 번호로</span></div><div class="ar">→</div>
+    <div class="st"><div class="em">✨</div><b>폼에 입력</b><span>Google Forms API</span></div>
+  </div>
+  <div class="tl" style="margin-top:30px">
+    <div class="v"><b>1.0.0</b><span>Markdown → 구글 폼</span></div>
+    <div class="v"><b>1.1.0</b><span>엑셀 양식 받기·올리기, 버전 관리</span></div>
+    <div class="v"><b>1.1.1</b><span>양식 다운로드가 안 되던 문제 수정</span></div>
+    <div class="v"><b>1.1.2</b><span>버튼이 막힌 이유를 화면에 표시</span></div>
+    <div class="v"><b>1.2.0</b><span>확장 ID 고정, 구글 클라이언트 ID 설정</span></div>
+  </div>
+  <p class="small muted" style="margin-top:auto">외부 라이브러리 없이 엑셀 파일을 직접 읽고 써요. 엑셀에서 저장한 파일로 왕복 시험도 했어요. 실제 크롬에서 폼에 입력하는 시험은 남아 있어요.</p>
+</section>
+
+<!-- 26. 문제 해결 -->
+<section class="slide">
+  <p class="kicker">PART 5 · 만들며 부딪힌 문제</p>
+  <h2>막혔던 곳과 푼 방법</h2>
+  <table class="t">
+    <tr><th>문제</th><th>원인</th><th>해결</th></tr>
+    <tr><td>엑셀 양식이 받아지지 않아요</td><td>저장 창이 뜨면 팝업이 닫혀 작업이 끊김</td><td>파일 만들기·다운로드를 백그라운드로 옮김</td></tr>
+    <tr><td>입력 버튼이 안 눌려요</td><td>구글 클라이언트 ID가 비어 있음</td><td>버튼 아래에 막힌 이유를 표시하고, 구글 클라우드 설정을 함께 진행</td></tr>
+    <tr><td>엣지에서 로그인이 안 돼요</td><td>엣지는 크롬 로그인 기능(getAuthToken)을 지원하지 않음</td><td>크롬에서 쓰기로 결정</td></tr>
+    <tr><td>설치할 때마다 확장 ID가 달라요</td><td>ID가 고정되지 않으면 OAuth 설정이 맞지 않음</td><td>manifest에 공개 키를 넣어 ID 고정</td></tr>
+    <tr><td>흐름도가 좁은 창에서 잘려요</td><td>가로로만 그린 노선도</td><td>창 폭에 따라 세로 노선·카드로 바뀌게</td></tr>
+  </table>
+</section>
+
+<!-- 27. 배운 점 -->
+<section class="slide">
+  <p class="kicker">WRAP UP</p>
+  <h2>배운 점과 다음 할 일</h2>
+  <div class="grid2 grow">
+    <div class="card g">
+      <h3>🌱 배운 점</h3>
+      <ul style="margin:6px 0 0;padding-left:22px">
+        <li class="small">작게 만들고 바로 커밋하면 언제든 되돌릴 수 있어요.</li>
+        <li class="small">숫자(설문) → 사람(페르소나) → 장면(흐름도) 순서로 보면 필요한 화면이 보여요.</li>
+        <li class="small">핵심 페르소나 한 명을 정하면 메뉴 순서를 정하기 쉬워요.</li>
+        <li class="small">다른 사람(외국인)으로 같은 흐름을 따라가면 놓친 메뉴가 드러나요.</li>
+      </ul>
+    </div>
+    <div class="card o">
+      <h3>🚀 다음 할 일</h3>
+      <ul style="margin:6px 0 0;padding-left:22px">
+        <li class="small">실제 여행자에게 설문을 받아 가상 응답을 바꿔 넣기</li>
+        <li class="small">화면 5개를 그림(와이어프레임)으로 그려 사용자 테스트</li>
+        <li class="small">영업 정보·대기 줄·버스 시간 데이터를 어디서 가져올지 알아보기</li>
+        <li class="small">크롬 확장 프로그램으로 실제 구글 폼 입력 시험</li>
+        <li class="small">농산물 설문 결과를 스탬프 투어 기획서에 반영</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 28. 링크 -->
+<section class="slide">
+  <p class="kicker">LINKS</p>
+  <h2>웹에서 바로 보기</h2>
+  <div class="links">
+    <a href="https://kimminyoung45.github.io/jeju-taste-tour/report.html" target="_blank"><b>📊 여행자 불편 조사 리포트</b><span>kimminyoung45.github.io/jeju-taste-tour/report.html</span></a>
+    <a href="https://kimminyoung45.github.io/jeju-taste-tour/farm-report.html" target="_blank"><b>🍊 농산물·먹거리 여행 리포트</b><span>kimminyoung45.github.io/jeju-taste-tour/farm-report.html</span></a>
+    <a href="https://kimminyoung45.github.io/jeju-taste-tour/flow.html" target="_blank"><b>🗺️ 메뉴 구조도 · 이용 흐름도</b><span>kimminyoung45.github.io/jeju-taste-tour/flow.html</span></a>
+    <a href="https://kimminyoung45.github.io/jeju-taste-tour/presentation.html" target="_blank"><b>🎤 이 발표자료</b><span>kimminyoung45.github.io/jeju-taste-tour/presentation.html</span></a>
+    <a href="https://github.com/kimminyoung45/jeju-taste-tour" target="_blank"><b>📁 jeju-taste-tour 저장소</b><span>github.com/kimminyoung45/jeju-taste-tour</span></a>
+    <a href="https://github.com/kimminyoung45/day2-git" target="_blank"><b>📁 day2-git 저장소 (크롬 확장 · 설문)</b><span>github.com/kimminyoung45/day2-git</span></a>
+  </div>
+  <p class="cover" style="margin-top:auto;align-self:stretch;text-align:center;border-radius:16px;padding:14px;font-size:26px;font-weight:800">감사합니다 🍊</p>
+</section>
+
+</div>
+
+<div id="ui"><div id="progress"></div></div>
+<div id="nav">
+  <button id="prevBtn" aria-label="이전 장">‹</button>
+  <span id="count">1 / 1</span>
+  <button id="nextBtn" aria-label="다음 장">›</button>
+  <button id="fsBtn" aria-label="전체 화면">⛶</button>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const count = document.getElementById('count');
+  const progress = document.getElementById('progress');
+  let cur = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((el, k) => { el.classList.toggle('active', k === cur); el.classList.toggle('prev', k < cur); });
+    count.textContent = `${cur + 1} / ${slides.length}`;
+    progress.style.width = `${(cur + 1) / slides.length * 100}%`;
+    if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  const next = () => show(cur + 1), prev = () => show(cur - 1);
+  function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') fullscreen();
+  });
+  document.getElementById('nextBtn').onclick = next;
+  document.getElementById('prevBtn').onclick = prev;
+  document.getElementById('fsBtn').onclick = fullscreen;
+  // 화면 오른쪽을 누르면 다음, 왼쪽을 누르면 이전 (링크는 그대로)
+  stage.addEventListener('click', e => { if (e.target.closest('a')) return; (e.clientX > innerWidth / 2 ? next : prev)(); });
+  // 휴대폰에서 밀어서 넘기기
+  let tx = null;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });
+
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (Number.isFinite(n) && n - 1 !== cur) show(n - 1); });
+  addEventListener('resize', fit);
+  fit();
+  const start = parseInt(location.hash.slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0);
+</script>
+</body>
+</html>
