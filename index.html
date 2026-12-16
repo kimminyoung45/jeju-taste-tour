@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B45309">
 <title>제주콕 · 헛걸음 없이, 콕 집어 줄게예</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F28C28'/%3E%3Ccircle cx='30' cy='35' r='20' fill='%238DBF4A'/%3E%3Ccircle cx='37' cy='29' r='7' fill='%23fff'/%3E%3Ccircle cx='38.5' cy='29' r='3.4' fill='%232F3437'/%3E%3Cpath d='M49 30l10 3.5-10 3.5z' fill='%23B45309'/%3E%3C/svg%3E">
 <style>
   :root{
     /* 콘셉트 색 */
@@ -139,6 +140,16 @@
   .empty{text-align:center;padding:34px 10px 10px}
   .empty h2{font-size:20px;margin:10px 0 4px}
   .empty p{margin:0 0 18px;color:var(--ink-m);font-size:15px}
+  /* 앱 아이콘 */
+  .appicon{display:block;margin:0 auto;border-radius:22%;box-shadow:0 6px 16px #B4530940}
+  .appname{font-size:13px;font-weight:800;color:var(--ink-m);margin-top:6px;letter-spacing:.5px}
+  /* 내 제보 카드 */
+  .mine{margin-top:16px;background:#fff;border-radius:18px;padding:14px;border:1px solid #0000000d;display:flex;gap:12px;align-items:center}
+  .mine .n{flex:0 0 56px;height:56px;border-radius:16px;background:var(--sea-l);color:#0F5A5F;display:grid;place-items:center;text-align:center;line-height:1.1}
+  .mine .n b{font-size:22px;display:block}
+  .mine .n small{font-size:12px;font-weight:700}
+  .mine h3{margin:0;font-size:16px}
+  .mine p{margin:3px 0 0;font-size:14px;color:var(--ink-m)}
 </style>
 </head>
 <body>
@@ -411,6 +422,20 @@ function kok(size = 40) {
 }
 const say = (html, alert = false) => `<div class="kok ${alert ? 'alert' : ''}">${kok()}<div class="bubble" ${alert ? 'role="alert"' : ''}>${html}</div></div>`;
 const empty = (title, text, btns) => `<div class="empty">${kok(84)}<h2>${title}</h2><p>${text}</p>${btns}</div>`;
+// 앱 아이콘: 감귤 바탕 + 콕이 얼굴 (글자 없음)
+function appIcon(size = 80) {
+  return `<svg class="appicon" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${t('제주콕 앱 아이콘','Jejukok app icon')}"><rect width="64" height="64" rx="14" fill="#F28C28"/><circle cx="30" cy="35" r="20" fill="#8DBF4A"/><path d="M15 39c5 10 25 12 31 0-5 5-25 5-31 0z" fill="#F6E7A8"/><circle cx="37" cy="29" r="7" fill="#fff"/><circle cx="38.5" cy="29" r="3.4" fill="#2F3437"/><circle cx="39.6" cy="27.8" r="1" fill="#fff"/><path d="M49 30l10 3.5-10 3.5z" fill="#B45309"/></svg>`;
+}
+// 내 제보: 앱을 열었을 때만 보여 줘요 (푸시로 보내지 않아요)
+const SEEN_PER_REPORT = 12; // 시연용 숫자
+function mineCard() {
+  const sent = Object.keys(S.reported).length, waiting = Object.keys(S.queued).length;
+  if (!sent && !waiting) return `<div class="mine"><div class="n"><b>0</b><small>${t('건','sent')}</small></div><div><h3>${t('내 제보','My reports')}</h3>
+    <p>${t('첫 제보를 기다리고 있어요. 가 보니 닫혀 있으면 알려 주세요. 다음 여행자의 헛걸음을 막아요.','No reports yet. If a place is closed, tell us and save the next traveler a wasted trip.')}</p></div></div>`;
+  return `<div class="mine"><div class="n"><b>${sent}</b><small>${t('건','sent')}</small></div><div><h3>${t('내 제보','My reports')}</h3>
+    <p>${sent ? t(`내 제보 ${sent}건이 오늘 ${sent * SEEN_PER_REPORT}명에게 보였어요. 고맙수다!`, `Your ${sent} report(s) reached ${sent * SEEN_PER_REPORT} travelers today. Thank you!`) : ''}${waiting ? `${sent ? '<br>' : ''}${t(`${waiting}건은 연결되면 보낼게요.`, `${waiting} will be sent when online.`)}` : ''}</p>
+    <p style="font-size:13px">${t('(시연 숫자예요)','(demo numbers)')}</p></div></div>`;
+}
 const offBar = (extra = '') => S.offline ? `<div class="offbar" role="status">📴 ${t('오프라인이에요. 마지막으로 받은 정보로 보여 드려요.','You’re offline. Showing the last saved info.')}${extra}</div>` : '';
 
 // 태그는 상태 하나 + 걷는 시간만
@@ -509,7 +534,7 @@ function vStart() {
   }
   const q = qs[S.step];
   return `<div class="start">
-    <div class="hello">${kok(72)}<h1>${S.lang === 'en' ? 'Welcome! I’m Kok-i' : '혼저옵서예! 저는 콕이예요'}</h1>
+    <div class="hello">${appIcon(84)}<div class="appname">${t('제주콕','Jejukok')}</div><h1>${S.lang === 'en' ? 'Welcome! I’m Kok-i' : '혼저옵서예! 저는 콕이예요'}</h1>
     <p style="margin:0;color:var(--ink-m)">${t('질문 두 개만 하고 바로 하루를 짜 드릴게요.','Just two quick questions, then your day is ready.')}</p></div>
     <div class="q">${q.q}</div>
     <div class="opts">${q.opts.map(([v, e, l]) => `<button class="opt ${S[q.key] === v ? 'on' : ''}" data-act="pick" data-key="${q.key}" data-v="${v}"><span>${e}</span>${l}</button>`).join('')}</div>
@@ -562,6 +587,7 @@ function vHome() {
       </div>`).join('')}
     </div>
     ${plan.length < OREUMS.length ? `<button class="btn l" style="margin-top:14px" data-act="add">+ ${t('장소 더하기','Add a place')}</button>` : ''}
+    ${mineCard()}
     <p class="demo">${t('추천: oreums.json (설문대할망이 들려주는 제주 오름 6곳) · 버스·시간은 예시예요','Places from oreums.json · bus times are samples')}</p>
     ${demoBox()}`;
 }
