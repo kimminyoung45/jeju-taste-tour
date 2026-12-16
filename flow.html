@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주콕 메뉴 구조도</title>
+<style>
+  :root {
+    --line: #f07f1e;        /* 감귤 */
+    --line-soft: #f2a964;
+    --sea: #1f7a8c;         /* 바다 */
+    --sea-soft: #8cc5cf;
+    --leaf: #4f9a5b;        /* 귤잎 */
+    --ink: #1f2a2e;
+    --muted: #5e6b70;
+    --paper: #fffaf3;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.5;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background:
+      radial-gradient(1200px 400px at 10% -10%, #ffe2c2 0%, transparent 60%),
+      radial-gradient(900px 400px at 100% 0%, #d6eef2 0%, transparent 60%),
+      var(--paper);
+  }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 28px 20px 48px; }
+
+  /* 머리말 */
+  .hero h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+  .hero p { margin: 6px 0 0; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { display: inline-block; width: 34px; border-top: 5px solid var(--line); }
+  .legend i.dash { border-top-style: dashed; border-top-color: var(--line-soft); }
+
+  /* 두 안을 나란히 */
+  .compare { display: grid; gap: 22px; margin-top: 22px; }
+  @media (min-width: 1280px) { .compare { grid-template-columns: 1fr 1fr; } }
+  .plan {
+    background: rgba(255,255,255,.75); border-radius: 22px; padding: 20px 18px 22px;
+    box-shadow: 0 6px 24px rgba(31,42,46,.07); border: 1px solid #f1e6d8;
+    container-type: inline-size;
+  }
+  .plan-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .badge { font-weight: 800; color: #fff; border-radius: 12px; padding: 4px 12px; font-size: 15px; }
+  .a .badge { background: linear-gradient(135deg, #f7a046, #e86e12); }
+  .b .badge { background: linear-gradient(135deg, #3fa3b5, #1f7a8c); }
+  .plan-head h2 { margin: 0; font-size: 20px; }
+  .plan-head .shape { font-size: 13px; color: var(--muted); background: #f6f1ea; border-radius: 999px; padding: 2px 10px; }
+  .plan .lead { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .plan .why { margin: 18px 0 0; background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .a .why { border-left: 5px solid var(--line); }
+  .b .why { border-left: 5px solid var(--sea); }
+  .why b.t { display: block; margin-bottom: 2px; }
+  .why p { margin: 3px 0; }
+
+  /* 공통 카드·칩 */
+  .card b { display: block; font-size: 15px; }
+  .card small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .num { display: inline-block; margin-top: 5px; font-size: 11.5px; color: #8a4a10; background: #fff1e3; border-radius: 6px; padding: 1px 6px; }
+  .nice .num { color: var(--muted); background: #f3f1ee; }
+
+  /* ───────── A안: 버스 노선도 ───────── */
+  .route { --dot: 66px; --pad: 8px; --cx: calc(var(--pad) + var(--dot) / 2);
+           display: grid; grid-template-columns: 0.8fr repeat(4, 1fr); margin-top: 20px; }
+  .route .col { position: relative; padding: 0 var(--pad) 10px; }
+  .route .col::before { content: ""; position: absolute; z-index: 0; top: calc(var(--dot) / 2 - 4px); left: 0; right: 0; border-top: 8px solid var(--line); }
+  .route .start::before { left: var(--cx); }
+  .route .last::before { right: calc(100% - var(--cx)); }
+  .route .opt::before { border-top: 6px dashed var(--line-soft); top: calc(var(--dot) / 2 - 3px); }
+  .route .station { position: relative; z-index: 1; display: grid; grid-template-columns: var(--dot) 1fr; column-gap: 10px; }
+  .route .rail { display: flex; flex-direction: column; align-items: center; }
+  .route .rail::after { content: ""; flex: 1; min-height: 12px; border-left: 5px solid var(--line); }
+  .route .opt .rail::after { border-left: 5px dashed var(--line-soft); }
+  .route .dot { width: var(--dot); height: var(--dot); flex: none; border-radius: 50%; background: var(--card); border: 7px solid var(--line);
+                display: flex; align-items: center; justify-content: center; font-size: 25px; box-shadow: 0 3px 10px rgba(240,127,30,.25); }
+  .route .start .dot { border-color: var(--sea); box-shadow: 0 3px 10px rgba(31,122,140,.25); }
+  .route .opt .dot { border: 6px dashed var(--line-soft); box-shadow: none; }
+  .route .info { padding-top: calc(var(--dot) / 2 + 10px); }
+  .route .info h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+  .route .tag { display: block; font-size: 12px; color: var(--muted); }
+  .route .when { margin: 8px 0 12px; font-size: 12.5px; color: var(--sea); background: #e8f4f6; border-radius: 10px; padding: 5px 9px; }
+  .route .stops { list-style: none; margin: 0 0 0 calc(var(--dot) / 2 - 2.5px); padding: 0; }
+  .route .stops li { position: relative; padding: 0 0 12px 22px; border-left: 5px solid var(--line); }
+  .route .stops li:last-child { border-left-color: transparent; }
+  .route .stops li::before { content: ""; position: absolute; left: -12px; top: 12px; width: 19px; height: 19px; border-radius: 50%; background: var(--card); border: 5px solid var(--line); }
+  .route .stops .card { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 8px 11px; box-shadow: 0 2px 6px rgba(240,127,30,.12); }
+  .route .stops li.nice, .route .stops li.before-nice { border-left: 5px dashed var(--line-soft); }
+  .route .stops li.nice:last-child { border-left-color: transparent; }
+  .route .stops li.nice::before { border-style: dashed; border-color: var(--line-soft); }
+  .route .stops li.nice .card { border-style: dashed; border-color: var(--line-soft); box-shadow: none; background: #fffdf9; }
+
+  /* 칸이 좁으면 노선이 세로로 */
+  @container (max-width: 980px) {
+    .route { --dot: 56px; display: block; }
+    .route .col { padding-bottom: 20px; }
+    .route .col::before { top: 0; bottom: 0; left: calc(var(--cx) - 4px); right: auto; border-top: 0; border-left: 8px solid var(--line); }
+    .route .start::before { top: calc(var(--dot) / 2); }
+    .route .last::before { bottom: auto; height: calc(var(--dot) / 2); }
+    .route .opt::before { top: 0; border-top: 0; border-left: 6px dashed var(--line-soft); left: calc(var(--cx) - 3px); }
+    .route .rail::after { display: none; }
+    .route .info { padding-top: 4px; }
+    .route .when { display: inline-block; margin-bottom: 2px; }
+    .route .stops { margin: 8px 0 0 calc(var(--pad) + var(--dot) + 24px); position: relative; }
+    .route .stops::before { content: ""; position: absolute; width: 30px; height: 28px; left: -32px; top: -16px;
+                            border-bottom: 5px solid var(--line); border-left: 5px solid var(--line); border-radius: 0 0 0 14px; }
+    .route .opt .stops::before { border-bottom-style: dashed; border-left-style: dashed; border-color: var(--line-soft); }
+  }
+
+  /* ───────── B안: 지도 중심 마인드맵 ───────── */
+  .mind { position: relative; margin-top: 20px; display: grid; gap: 70px 70px;
+          grid-template-columns: 1fr 1fr; grid-template-areas: "filter course" "hub hub" "sheet drawer"; }
+  .mind svg.links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: visible; }
+  .mind svg line { stroke: var(--sea); stroke-width: 5; stroke-linecap: round; }
+  .mind svg line.dash { stroke: var(--sea-soft); stroke-dasharray: 10 9; }
+  .hub { grid-area: hub; justify-self: center; position: relative; z-index: 1; text-align: center; }
+  .hub .circle {
+    width: 150px; height: 150px; border-radius: 50%; margin: 0 auto;
+    background: radial-gradient(circle at 35% 30%, #5fbccc, #1f7a8c 70%);
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 10px #d6eef2, 0 10px 28px rgba(31,122,140,.35);
+  }
+  .hub .circle .em { font-size: 40px; line-height: 1; }
+  .hub .circle b { font-size: 18px; margin-top: 6px; }
+  .hub .circle small { font-size: 12px; opacity: .9; }
+  .hub .entry { display: inline-block; margin-top: 16px; font-size: 12.5px; background: var(--card); border: 2px solid var(--sea); color: var(--sea); border-radius: 999px; padding: 3px 12px; }
+  .branch { position: relative; z-index: 1; background: var(--card); border-radius: 16px; padding: 12px 14px; border: 2px solid var(--sea); box-shadow: 0 4px 14px rgba(31,122,140,.12); }
+  .branch.nice { border-style: dashed; border-color: var(--sea-soft); box-shadow: none; background: #fbfeff; }
+  .branch h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  .branch .where { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+  .branch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .branch li.card { border: 2px solid var(--sea); border-radius: 10px; padding: 6px 10px; background: #f6fbfc; }
+  .branch li.card.nice { border-style: dashed; border-color: var(--sea-soft); background: #fff; }
+  .branch .num { color: #155e6c; background: #e3f2f5; }
+  .branch .nice .num { color: var(--muted); background: #f3f1ee; }
+  .b-filter { grid-area: filter; } .b-course { grid-area: course; } .b-sheet { grid-area: sheet; } .b-drawer { grid-area: drawer; }
+
+  @container (max-width: 560px) {
+    .mind { grid-template-columns: 1fr; grid-template-areas: "hub" "filter" "sheet" "course" "drawer"; gap: 18px; }
+    .mind svg.links { display: none; }
+    .branch { margin-left: 26px; }
+    .branch::before { content: ""; position: absolute; left: -28px; top: -20px; bottom: 50%; width: 24px;
+                      border-left: 5px solid var(--sea); border-bottom: 5px solid var(--sea); border-radius: 0 0 0 14px; }
+    .branch.nice::before { border-style: dashed; border-color: var(--sea-soft); }
+    .hub { justify-self: start; }
+  }
+
+  /* 비교표 */
+  .versus { margin-top: 26px; background: var(--card); border-radius: 22px; padding: 20px; box-shadow: 0 6px 24px rgba(31,42,46,.07); }
+  .versus h2 { margin: 0 0 12px; font-size: 20px; }
+  .vs-grid { display: grid; gap: 14px; }
+  @media (min-width: 860px) { .vs-grid { grid-template-columns: 1fr 1fr; } }
+  .vs { border-radius: 14px; padding: 14px 16px; }
+  .vs.a { background: #fff4e8; } .vs.b { background: #eaf6f8; }
+  .vs h3 { margin: 0 0 8px; font-size: 16px; }
+  .vs h4 { margin: 10px 0 4px; font-size: 14px; }
+  .vs ul { margin: 0; padding-left: 20px; font-size: 14px; }
+  .vs li { margin: 2px 0; }
+  .fit { margin-top: 14px; overflow-x: auto; }
+  .fit table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 420px; }
+  .fit th, .fit td { padding: 8px 10px; border-bottom: 1px solid #eee3d6; text-align: left; }
+  .fit th { background: #faf5ee; font-weight: 700; }
+  .fit td.g { color: var(--leaf); font-weight: 700; }
+  .pick { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: linear-gradient(90deg, #fff1e3, #e8f4f6); font-size: 14.5px; }
+  footer { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--sea); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>🍊 제주콕 메뉴 구조도 — 두 가지 안</h1>
+    <p>꼭 필요한 기능 6개로 메뉴를 짰어요. 핵심 페르소나는 버스로 다니는 <b>김하늘(29, 뚜벅이 자유 여행자)</b>이에요.</p>
+    <div class="legend">
+      <span><i></i> 꼭 필요 (먼저 만들 기능)</span>
+      <span><i class="dash"></i> 있으면 좋음 (다음·나중)</span>
+    </div>
+  </header>
+
+  <div class="compare">
+
+    <!-- ═════════ A안 ═════════ -->
+    <section class="plan a">
+      <div class="plan-head">
+        <span class="badge">A안</span>
+        <h2>하루 순서 탭</h2>
+        <span class="shape">🚌 버스 노선도</span>
+      </div>
+      <p class="lead">하단 탭 4개를 노선의 정류장으로, 탭 안의 기능을 지선 정류장으로 그렸어요.</p>
+
+      <div class="route">
+        <section class="col start">
+          <div class="station"><div class="rail"><div class="dot">🚏</div></div>
+            <div class="info"><h3>앱 열기</h3><span class="tag">처음 한 번</span></div></div>
+          <ul class="stops">
+            <li><div class="card"><b>질문 2개</b><small>누구와? 무엇으로? (버스·렌터카)</small><span class="num">답에 따라 모든 탭이 바뀌어요</span></div></li>
+          </ul>
+        </section>
+        <section class="col">
+          <div class="station"><div class="rail"><div class="dot">🗓️</div></div>
+            <div class="info"><h3>오늘 일정</h3><span class="tag">탭 1 · 첫 화면</span><p class="when">전날 밤 게스트하우스에서 내일 코스를 짤 때</p></div></div>
+          <ul class="stops">
+            <li class="before-nice"><div class="card"><b>자동 일정 짜기</b><small>버스로 도는 하루 코스를 맨 위에</small><span class="num">42% · 혼자 여행자 의향 50%</span></div></li>
+            <li class="nice"><div class="card"><b>날씨 맞춤 대안</b><small>비 예보면 일정 안에서 실내 장소로</small><span class="num">날씨로 일정 변경 78%</span></div></li>
+          </ul>
+        </section>
+        <section class="col">
+          <div class="station"><div class="rail"><div class="dot">🚌</div></div>
+            <div class="info"><h3>이동</h3><span class="tag">탭 2</span><p class="when">오름에서 내려와 정류장에 섰을 때</p></div></div>
+          <ul class="stops">
+            <li><div class="card"><b>이동 도우미</b><small>버스: 다음 버스·막차 / 렌터카: 주차장</small><span class="num">34% · 혼자 여행자 80%</span></div></li>
+          </ul>
+        </section>
+        <section class="col">
+          <div class="station"><div class="rail"><div class="dot">📍</div></div>
+            <div class="info"><h3>지금 근처</h3><span class="tag">탭 3</span><p class="when">버스에서 내려 어디 갈지 고를 때</p></div></div>
+          <ul class="stops">
+            <li><div class="card"><b>오늘 영업 확인 · 제보</b><small>문 닫은 곳은 빼고, "쉬는 날이었어요"는 한 번에 제보</small><span class="num">알았으면 좋았을 정보 1위 42%</span></div></li>
+            <li><div class="card"><b>실시간 대기 정보</b><small>지금 줄이 짧은 곳부터</small><span class="num">40% · 친구 여행자 75%</span></div></li>
+            <li class="before-nice"><div class="card"><b>현지인 숨은 장소</b><small>덜 알려진 동네 가게·명소</small><span class="num">원하는 기능 1위 44%</span></div></li>
+            <li class="nice"><div class="card"><b>동행 맞춤 식당</b><small>혼밥·단체석·어르신 메뉴</small><span class="num">주관식 1위 9명</span></div></li>
+            <li class="nice"><div class="card"><b>특산물·시장 정보</b><small>들를 시장, 살 만한 특산물</small><span class="num">16% · 단체 그룹 75%</span></div></li>
+          </ul>
+        </section>
+        <section class="col opt last">
+          <div class="station"><div class="rail"><div class="dot">🙋</div></div>
+            <div class="info"><h3>내 여행</h3><span class="tag">탭 4 · 나중에 열 탭</span><p class="when">여행 중 틈틈이, 또는 끝난 뒤</p></div></div>
+          <ul class="stops">
+            <li class="nice"><div class="card"><b>경비 기록과 나누기</b><small>쓴 돈 기록, 동행과 나누기</small><span class="num">18% · 친구 여행자 50%</span></div></li>
+            <li class="nice"><div class="card"><b>단체 모드</b><small>큰 글씨, 꼭 필요한 정보만 한 화면</small><span class="num">단체 그룹 의향 25%</span></div></li>
+            <li class="nice"><div class="card"><b>영어 안내</b><small>외국인 여행자용</small><span class="num">외국인 '기타' 응답</span></div></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="why">
+        <b class="t">왜 이렇게 구성했나요?</b>
+        <p>김하늘은 <b>전날 밤 숙소 → 버스 정류장 → 내린 곳</b> 순서로 앱을 열어요. 그래서 탭도 이 순서대로 '오늘 일정 · 이동 · 지금 근처'로 놓고, 꼭 필요한 기능 6개를 첫 질문과 이 세 탭에 모두 넣었어요.</p>
+        <p>버스로 다니는 여행자에게 익숙한 <b>노선도</b>로 그렸어요. 있으면 좋은 기능은 점선 지선과 나중에 열 '내 여행' 탭으로 미뤄서, 첫 버전은 탭 3개로 가볍게 시작해요.</p>
+      </div>
+    </section>
+
+    <!-- ═════════ B안 ═════════ -->
+    <section class="plan b">
+      <div class="plan-head">
+        <span class="badge">B안</span>
+        <h2>지도 한 화면</h2>
+        <span class="shape">🗺️ 마인드맵</span>
+      </div>
+      <p class="lead">탭 없이 지도 화면 하나가 중심이에요. 모든 기능이 지도 위의 칩·버튼·카드·서랍으로 뻗어 나가요.</p>
+
+      <div class="mind">
+        <svg class="links" aria-hidden="true">
+          <line x1="50%" y1="50%" x2="25%" y2="14%"/>
+          <line x1="50%" y1="50%" x2="75%" y2="14%"/>
+          <line x1="50%" y1="50%" x2="25%" y2="86%"/>
+          <line class="dash" x1="50%" y1="50%" x2="75%" y2="86%"/>
+        </svg>
+
+        <div class="branch b-filter">
+          <h3>🔍 위쪽 필터 칩</h3>
+          <p class="where">누르면 지도에 그 장소만 남아요</p>
+          <ul>
+            <li class="card"><b>지금 열린 곳</b><span class="num">영업 확인 · 정보 1위 42%</span></li>
+            <li class="card"><b>대기 짧은 곳</b><span class="num">실시간 대기 40%</span></li>
+            <li class="card"><b>현지인 숨은 장소</b><span class="num">원하는 기능 1위 44%</span></li>
+            <li class="card nice"><b>동행 맞춤 식당</b><span class="num">주관식 1위 9명</span></li>
+            <li class="card nice"><b>특산물·시장</b><span class="num">단체 그룹 75%</span></li>
+          </ul>
+        </div>
+
+        <div class="branch b-course">
+          <h3>✨ 떠 있는 버튼</h3>
+          <p class="where">지도 오른쪽 아래, 언제든 한 번에</p>
+          <ul>
+            <li class="card"><b>코스 짜기</b><small>지도에서 고른 곳으로 하루 일정</small><span class="num">자동 일정 42%</span></li>
+            <li class="card"><b>다음 버스 / 주차</b><small>내 위치 기준 다음 버스·막차, 주차장</small><span class="num">이동 도우미 · 혼자 80%</span></li>
+            <li class="card nice"><b>날씨 대안</b><small>비 예보면 버튼이 먼저 반짝여요</small><span class="num">일정 변경 78%</span></li>
+          </ul>
+        </div>
+
+        <div class="hub">
+          <div class="circle"><span class="em">🗺️</span><b>지도 홈</b><small>앱의 유일한 화면</small></div>
+          <span class="entry">↑ 처음 한 번: 질문 2개 (누구와? 무엇으로?)</span>
+        </div>
+
+        <div class="branch b-sheet">
+          <h3>📋 아래 장소 카드</h3>
+          <p class="where">지도 위 장소를 누르면 올라와요</p>
+          <ul>
+            <li class="card"><b>오늘 영업 · 쉬는 날 제보</b><small>"가 보니 쉬는 날" 한 번에 제보</small><span class="num">정보 1위 42%</span></li>
+            <li class="card"><b>지금 대기 줄</b><span class="num">친구 여행자 75%</span></li>
+            <li class="card"><b>여기까지 가는 길</b><small>버스 번호·도착 시간 / 주차장</small><span class="num">이동 도우미 34%</span></li>
+          </ul>
+        </div>
+
+        <div class="branch b-drawer nice">
+          <h3>☰ 메뉴 서랍</h3>
+          <p class="where">왼쪽 위 ☰ 버튼, 나중에 채울 칸</p>
+          <ul>
+            <li class="card nice"><b>경비 기록과 나누기</b><span class="num">친구 여행자 50%</span></li>
+            <li class="card nice"><b>단체 모드</b><span class="num">단체 의향 25%</span></li>
+            <li class="card nice"><b>영어 안내</b><span class="num">외국인 '기타' 응답</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="why">
+        <b class="t">왜 이렇게 구성했나요?</b>
+        <p>원하는 기능 상위 셋(숨은 장소·자동 일정·실시간 대기)과 영업 확인은 모두 <b>"어디에 있는 장소인가"</b>에 붙는 정보예요. 그래서 지도 한 화면에 겹쳐 보여 주고, 탭을 오가지 않게 했어요.</p>
+        <p>모든 메뉴가 지도 하나에서 뻗어 나가니 <b>마인드맵</b>으로 그렸어요. 버스에서 내린 김하늘이 지도만 열면 지금 열린 곳·줄·가는 길을 한 번에 봐요.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═════════ 비교 ═════════ -->
+  <section class="versus">
+    <h2>⚖️ 두 구성 비교</h2>
+    <div class="vs-grid">
+      <div class="vs a">
+        <h3>A안 · 하루 순서 탭 (노선도)</h3>
+        <h4>👍 장점</h4>
+        <ul>
+          <li>탭 이름만 봐도 지금 무엇을 할지 알아요 (일정 → 이동 → 근처)</li>
+          <li>전날 밤 코스를 짜는 김하늘의 습관에 딱 맞아요</li>
+          <li>화면마다 하는 일이 하나라 단순하고, 어르신도 따라가기 쉬워요</li>
+          <li>첫 버전은 탭 3개만 만들면 돼서 개발이 가벼워요</li>
+        </ul>
+        <h4>👎 단점</h4>
+        <ul>
+          <li>근처 카페를 고르다 버스 시간을 보려면 탭을 오가야 해요</li>
+          <li>지도가 탭 안에 숨어 있어 "주변을 한눈에" 보기는 약해요</li>
+          <li>렌터카 가족에게는 '이동' 탭이 주차 하나뿐이라 허전해요</li>
+        </ul>
+      </div>
+      <div class="vs b">
+        <h3>B안 · 지도 한 화면 (마인드맵)</h3>
+        <h4>👍 장점</h4>
+        <ul>
+          <li>영업 여부·대기 줄·숨은 장소를 지도 한 장에서 동시에 봐요</li>
+          <li>즉흥적으로 다니는 커플(이유나)이 근처를 고르기 편해요</li>
+          <li>탭 이동이 없어서 버스에서 내리자마자 바로 써요</li>
+        </ul>
+        <h4>👎 단점</h4>
+        <ul>
+          <li>칩·버튼·카드가 한 화면에 몰려 처음엔 복잡해 보여요</li>
+          <li>코스 짜기가 버튼 뒤에 있어 전날 밤 계획하기엔 덜 눈에 띄어요</li>
+          <li>지도·위치 데이터가 먼저 있어야 해서 개발 부담이 커요</li>
+          <li>작은 글씨와 지도 조작이 단체 어르신에게는 어려워요</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fit">
+      <table>
+        <thead><tr><th>이럴 때</th><th>A안</th><th>B안</th></tr></thead>
+        <tbody>
+          <tr><td>전날 밤 숙소에서 내일 코스 짜기 (김하늘)</td><td class="g">◎ 첫 화면</td><td>○ 버튼 한 번</td></tr>
+          <tr><td>정류장에서 다음 버스 보기 (김하늘)</td><td>○ 탭 하나</td><td class="g">◎ 지도에서 바로</td></tr>
+          <tr><td>긴 줄을 보고 근처 다른 카페 찾기 (이유나)</td><td>○ 탭 이동</td><td class="g">◎ 필터 한 번</td></tr>
+          <tr><td>비 오는 아침 일정 바꾸기 (최윤아)</td><td class="g">◎ 일정 안에서</td><td>○ 버튼 알림</td></tr>
+          <tr><td>첫 버전 만들기 쉬움</td><td class="g">◎ 탭 3개</td><td>△ 지도부터</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="pick">💡 <b>추천:</b> 첫 버전은 <b>A안</b>으로 시작해요. 핵심 페르소나 김하늘의 하루 순서와 맞고 만들기도 쉬워요. 다만 B안의 장점을 살려 A안의 '지금 근처' 탭을 지도 화면으로 만들고, 필터 칩(지금 열린 곳·대기 짧은 곳·숨은 장소)을 넣으면 두 안의 장점을 함께 가져갈 수 있어요.</p>
+  </section>
+
+  <footer>
+    기능은 <a href="docs/기능목록.md">docs/기능목록.md</a>(앱기획서 5장의 '먼저' = 꼭 필요, '다음·나중' = 있으면 좋음)에서 가져왔어요.
+    숫자는 <b>연습용 가상 응답 50개</b>에서 나온 값이라 실제 조사 결과처럼 인용하지 마세요.
+  </footer>
+</div>
+</body>
+</html>
