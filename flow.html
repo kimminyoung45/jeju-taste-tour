@@ -166,6 +166,87 @@
   .pick { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: linear-gradient(90deg, #fff1e3, #e8f4f6); font-size: 14.5px; }
   footer { margin-top: 18px; font-size: 13px; color: var(--muted); }
   footer a { color: var(--sea); }
+
+  /* ───────── 이용 흐름도 ───────── */
+  :root { --red: #d93a3a; --red-soft: #fdecec; --amber: #e0a21b; --ok: #3f9a52; }
+  .userflow { margin-top: 26px; background: var(--card); border-radius: 22px; padding: 20px 18px 24px; box-shadow: 0 6px 24px rgba(31,42,46,.07); container-type: inline-size; }
+  .userflow > h2 { margin: 0; font-size: 20px; }
+  .userflow > .lead { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .uf-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
+  .uf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .uf-legend .k { display: inline-block; width: 22px; height: 16px; border-radius: 4px; border: 2px solid var(--sea); background: #fff; }
+  .uf-legend .k.d { width: 18px; height: 18px; border: 0; background: var(--amber); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+  .uf-legend .k.r { border-color: var(--red); background: var(--red-soft); }
+  .uf-legend .k.n { border-style: dashed; border-color: var(--line-soft); }
+
+  .uf { margin: 18px auto 0; max-width: 980px; display: grid; grid-template-columns: 64px minmax(0, 360px) minmax(0, 1fr); column-gap: 16px; }
+  .uf .t { grid-column: 1; text-align: right; font-size: 13px; font-weight: 700; color: var(--sea); padding-top: 12px; }
+  .uf .node { grid-column: 2; position: relative; }
+  .uf .side { grid-column: 3; align-self: center; }
+  .uf .arrow { grid-column: 2; position: relative; height: 46px; display: flex; align-items: center; justify-content: center; }
+  .uf .arrow::before { content: ""; position: absolute; top: 2px; bottom: 10px; left: 50%; border-left: 4px solid #9fb3b8; transform: translateX(-2px); }
+  .uf .arrow::after { content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-8px); border: 8px solid transparent; border-top: 10px solid #9fb3b8; border-bottom: 0; }
+  .uf .arrow span { position: relative; z-index: 1; background: #fff; font-size: 12.5px; color: var(--muted); padding: 1px 8px; border-radius: 999px; border: 1px solid #dfe7e9; margin-top: -8px; }
+  .uf .arrow.yes span { color: var(--ok); border-color: #bfe0c6; font-weight: 700; }
+
+  /* 상황 · 끝 */
+  .uf .scene { background: linear-gradient(135deg, #e6f1f8, #f3f7fa); border: 2px solid #b9cfdb; border-radius: 18px; padding: 12px 14px; }
+  .uf .scene b { display: block; }
+  .uf .scene small { color: var(--muted); }
+  .uf .rain { font-size: 22px; float: right; }
+  .uf .done { background: linear-gradient(135deg, #e7f6ea, #f4fbf5); border: 2px solid var(--ok); border-radius: 18px; padding: 12px 14px; text-align: center; }
+  .uf .done b { color: var(--ok); font-size: 16px; }
+
+  /* 화면 (휴대폰 화면처럼) */
+  .uf .screen { border: 2px solid var(--sea); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 4px 14px rgba(31,122,140,.12); }
+  .uf .screen .bar { display: flex; justify-content: space-between; align-items: center; background: var(--sea); color: #fff; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+  .uf .screen .bar em { font-style: normal; font-weight: 400; opacity: .85; font-size: 12px; }
+  .uf .screen .body { padding: 10px 12px; font-size: 13.5px; }
+  .uf .screen .body p { margin: 0 0 6px; }
+  .uf .row-item { display: flex; justify-content: space-between; gap: 8px; border: 1px solid #e3ecee; border-radius: 10px; padding: 5px 9px; margin-top: 5px; background: #fbfdfd; }
+  .uf .row-item.out { opacity: .5; text-decoration: line-through; }
+  .uf .row-item .chip { font-size: 11.5px; border-radius: 6px; padding: 0 6px; background: #e3f2f5; color: #155e6c; white-space: nowrap; }
+  .uf .row-item .chip.warn { background: #fff0db; color: #8a4a10; }
+  .uf .btn { display: inline-block; margin-top: 8px; background: var(--line); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12.5px; font-weight: 700; }
+  .uf .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+  .uf .chips span { font-size: 12px; border: 1.5px solid var(--sea); border-radius: 999px; padding: 0 8px; color: var(--sea); }
+  .uf .chips span.on { background: var(--sea); color: #fff; }
+
+  /* 헤맬 지점 */
+  .uf .lost .screen { border-color: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+  .uf .lost .screen .bar { background: var(--red); }
+  .uf .pin { position: absolute; top: -10px; right: -8px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(217,58,58,.4); }
+  .uf .trap { background: var(--red-soft); border: 2px solid var(--red); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; }
+  .uf .trap b.h { color: var(--red); display: block; }
+  .uf .trap q { display: block; margin: 3px 0; font-weight: 700; quotes: "“" "”"; }
+  .uf .trap .fix { display: block; margin-top: 4px; color: #3b4a4f; }
+  .uf .trap .fix::before { content: "💡 "; }
+
+  /* 선택 지점 (마름모) */
+  .uf .decision { display: flex; justify-content: center; }
+  .uf .diamond { width: 250px; height: 116px; background: var(--amber); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); display: flex; align-items: center; justify-content: center; }
+  .uf .diamond > div { width: calc(100% - 8px); height: calc(100% - 6px); background: #fff7dc; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 46px; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .uf .branch-no { position: relative; background: #fff; border: 2px solid #c9d5d8; border-radius: 12px; padding: 7px 11px; font-size: 13px; margin-left: 26px; }
+  .uf .branch-no::before { content: ""; position: absolute; left: -30px; top: 50%; width: 26px; border-top: 3px solid #9fb3b8; }
+  .uf .branch-no b { color: var(--muted); }
+  .uf .branch-no.nice { border-style: dashed; border-color: var(--line-soft); background: #fffdf9; }
+  .uf .branch-no.nice::before { border-top: 3px dashed var(--line-soft); }
+  .uf .branch-no.nice b { color: #b8650f; }
+
+  .uf-sum { margin-top: 20px; }
+  .uf-sum h3 { margin: 0 0 8px; font-size: 16px; }
+  .uf-sum table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .uf-sum th, .uf-sum td { padding: 7px 9px; border-bottom: 1px solid #f0dede; text-align: left; vertical-align: top; }
+  .uf-sum th { background: var(--red-soft); color: var(--red); }
+  .uf-sum td:first-child { font-weight: 800; color: var(--red); white-space: nowrap; }
+
+  @container (max-width: 700px) {
+    .uf { grid-template-columns: 46px minmax(0, 1fr); column-gap: 10px; }
+    .uf .side { grid-column: 2; margin: 10px 0 2px; }
+    .uf .branch-no { margin-left: 0; }
+    .uf .branch-no::before { display: none; }
+    .uf .diamond { width: 230px; }
+  }
 </style>
 </head>
 <body>
@@ -367,6 +448,131 @@
     </div>
 
     <p class="pick">💡 <b>추천:</b> 첫 버전은 <b>A안</b>으로 시작해요. 핵심 페르소나 김하늘의 하루 순서와 맞고 만들기도 쉬워요. 다만 B안의 장점을 살려 A안의 '지금 근처' 탭을 지도 화면으로 만들고, 필터 칩(지금 열린 곳·대기 짧은 곳·숨은 장소)을 넣으면 두 안의 장점을 함께 가져갈 수 있어요.</p>
+  </section>
+
+  <!-- ═════════ 이용 흐름도 ═════════ -->
+  <section class="userflow" id="userflow">
+    <h2>🌧️ 이용 흐름도 — 둘째 날 아침, 비가 와요</h2>
+    <p class="lead">김하늘이 게스트하우스에서 앱을 열어 오늘 일정을 정하기까지의 흐름이에요. 추천안인 <b>A안</b>을 쓰고, 첫 버전에는 '꼭 필요' 기능만 있다고 보고 그렸어요.</p>
+    <div class="uf-legend">
+      <span><i class="k"></i> 화면</span>
+      <span><i class="k d"></i> 선택 지점</span>
+      <span><i class="k r"></i> 헤맬 수 있는 지점</span>
+      <span><i class="k n"></i> '있으면 좋음' 기능이 생기면 생기는 지름길</span>
+    </div>
+
+    <div class="uf">
+      <!-- 0. 상황 -->
+      <div class="t">8:00</div>
+      <div class="node"><div class="scene"><span class="rain">🌧️</span><b>🛏️ 게스트하우스 침대</b><small>창밖에 비가 와요. 어제 짠 코스(오름 → 해변 → 시장)를 오늘 그대로 갈 수 있을지 걱정이에요.</small></div></div>
+      <div class="side"></div>
+      <div class="arrow"><span>앱 열기 (질문 2개는 첫날 답해서 건너뜀)</span></div>
+
+      <!-- 1. 오늘 일정 -->
+      <div class="t">8:01</div>
+      <div class="node lost"><span class="pin">1</span>
+        <div class="screen"><div class="bar">🗓️ 오늘 일정 <em>탭 1 · 첫 화면</em></div>
+          <div class="body">
+            <p>어제 짠 버스 코스</p>
+            <div class="row-item"><span>① 새별오름</span><span class="chip">버스 40분</span></div>
+            <div class="row-item"><span>② 해변 앞 카페</span><span class="chip">버스 25분</span></div>
+            <div class="row-item"><span>③ 동문시장</span><span class="chip">버스 50분</span></div>
+          </div></div></div>
+      <div class="side"><div class="trap"><b class="h">① 헤맬 수 있어요</b><q>비 오는데 이대로 가도 되나? 어디가 야외지?</q>날씨 기능이 없는 첫 버전에서는 비가 와도 화면이 어제와 똑같아요. 어느 장소가 야외인지 표시도 없어요.<span class="fix">장소마다 '야외·실내' 표시를 달고, 나중에 날씨 맞춤 대안 배너를 더해요.</span></div></div>
+      <div class="arrow"><span>코스를 살펴봐요</span></div>
+
+      <!-- 2. 선택: 코스를 바꿀까 -->
+      <div class="t">8:02</div>
+      <div class="node decision"><div class="diamond"><div>비 오는 날,<br>코스를 바꿀까?</div></div></div>
+      <div class="side">
+        <div class="branch-no"><b>아니오 →</b> 그대로 출발 (흐름 끝)</div>
+        <div class="branch-no nice" style="margin-top:10px"><b>있으면 좋음 →</b> 비 예보 배너의 [실내 코스로 바꾸기] 한 번이면 6단계로 바로 가요</div>
+      </div>
+      <div class="arrow yes"><span>예 · 야외인 새별오름을 빼요</span></div>
+
+      <!-- 3. 장소 빼기 -->
+      <div class="t">8:03</div>
+      <div class="node lost"><span class="pin">2</span>
+        <div class="screen"><div class="bar">🗓️ 오늘 일정 <em>장소 빼기</em></div>
+          <div class="body">
+            <div class="row-item out"><span>① 새별오름</span><span class="chip warn">뺐어요</span></div>
+            <div class="row-item"><span>② 해변 앞 카페</span><span class="chip">버스 25분</span></div>
+            <div class="row-item"><span>③ 동문시장</span><span class="chip">버스 50분</span></div>
+            <p style="margin-top:8px;color:#5e6b70">빈자리는 어디서 채우지…?</p>
+          </div></div></div>
+      <div class="side"><div class="trap"><b class="h">② 헤맬 수 있어요</b><q>어떻게 빼지? 뺀 자리는 어디서 채워?</q>빼기는 카드를 옆으로 밀어야 해서 숨어 있어요. 빈자리를 채울 장소는 다른 탭('지금 근처')에 있어요.<span class="fix">카드에 [바꾸기] 버튼을 두고, 누르면 '지금 근처'로 바로 이어지게 해요.</span></div></div>
+      <div class="arrow"><span>하단 '지금 근처' 탭으로 이동</span></div>
+
+      <!-- 4. 지금 근처 -->
+      <div class="t">8:05</div>
+      <div class="node lost"><span class="pin">3</span>
+        <div class="screen"><div class="bar">📍 지금 근처 <em>탭 3</em></div>
+          <div class="body">
+            <div class="chips"><span class="on">지금 열린 곳</span><span>대기 짧은 곳</span><span>숨은 장소</span></div>
+            <div class="row-item"><span>민속자연사박물관</span><span class="chip">영업 중 · 대기 없음</span></div>
+            <div class="row-item"><span>감귤 체험 카페 (실내)</span><span class="chip warn">대기 40분</span></div>
+            <div class="row-item out"><span>바다 앞 야외 카페</span><span class="chip warn">오늘 쉬어요</span></div>
+          </div></div></div>
+      <div class="side"><div class="trap"><b class="h">③ 헤맬 수 있어요</b><q>숙소 근처 말고, 오늘 갈 길 근처가 보고 싶은데?</q>'지금 근처'는 지금 있는 숙소를 기준으로 보여 줘요. 오늘 버스 동선 근처의 실내 장소는 직접 찾아야 해요.<span class="fix">[숙소 근처 / 오늘 동선 근처]를 바꿔 보는 버튼을 넣어요.</span></div></div>
+      <div class="arrow"><span>장소를 하나 골라요</span></div>
+
+      <!-- 5. 선택: 열었고 줄이 짧은가 -->
+      <div class="t">8:10</div>
+      <div class="node decision"><div class="diamond"><div>지금 열었고<br>줄이 짧은가?</div></div></div>
+      <div class="side"><div class="branch-no"><b>아니오 →</b> 다른 곳 고르기 (4단계로 돌아가요)</div></div>
+      <div class="arrow yes"><span>예 · 박물관을 [일정에 담기]</span></div>
+
+      <!-- 6. 일정 다시 짜기 -->
+      <div class="t">8:12</div>
+      <div class="node lost"><span class="pin">4</span>
+        <div class="screen"><div class="bar">🗓️ 오늘 일정 <em>자동 일정 짜기</em></div>
+          <div class="body">
+            <div class="row-item"><span>② 해변 앞 카페</span><span class="chip">버스 25분</span></div>
+            <div class="row-item"><span>③ 동문시장</span><span class="chip">버스 50분</span></div>
+            <div class="row-item"><span>＋ 민속자연사박물관</span><span class="chip warn">맨 아래에 붙음</span></div>
+            <span class="btn">↻ 버스 동선으로 다시 짜기</span>
+          </div></div></div>
+      <div class="side"><div class="trap"><b class="h">④ 헤맬 수 있어요</b><q>담았는데 순서는 이대로야? 다시 눌러야 해?</q>담은 장소가 맨 아래에 붙기만 해서, [다시 짜기]를 눌러야 버스 동선이 맞춰진다는 걸 모르기 쉬워요.<span class="fix">담으면 자동으로 다시 짜고 "버스 동선에 맞게 순서를 바꿨어요"라고 알려 줘요.</span></div></div>
+      <div class="arrow"><span>다시 짜기 → 박물관 → 동문시장 → 카페</span></div>
+
+      <!-- 7. 이동 -->
+      <div class="t">8:15</div>
+      <div class="node lost"><span class="pin">5</span>
+        <div class="screen"><div class="bar">🚌 이동 <em>탭 2</em></div>
+          <div class="body">
+            <div class="row-item"><span>정류장까지 걸어서</span><span class="chip">6분</span></div>
+            <div class="row-item"><span>다음 버스</span><span class="chip">8:42 · 그다음 9:20</span></div>
+            <div class="row-item"><span>오늘 막차</span><span class="chip">21:10</span></div>
+          </div></div></div>
+      <div class="side"><div class="trap"><b class="h">⑤ 헤맬 수 있어요</b><q>버스 시간은 또 다른 탭에 있네?</q>일정을 정했는데 출발 시간은 '이동' 탭에 따로 있어요. 비 오는 날 정류장에서 오래 기다리지 않으려면 두 탭을 오가야 해요.<span class="fix">오늘 일정 첫 장소 옆에 "8:42 버스 · 8:30에 나가요"를 함께 보여 줘요.</span></div></div>
+      <div class="arrow"><span>버스 시간을 확인해요</span></div>
+
+      <!-- 8. 선택: 비 맞으며 오래 기다리나 -->
+      <div class="t">8:17</div>
+      <div class="node decision"><div class="diamond"><div>정류장에서<br>오래 기다려야 하나?</div></div></div>
+      <div class="side"><div class="branch-no"><b>예 →</b> 출발을 늦추거나 순서를 바꿔요 (6단계로 돌아가요)</div></div>
+      <div class="arrow yes"><span>아니오 · 8:42 버스면 딱 맞아요</span></div>
+
+      <!-- 9. 끝 -->
+      <div class="t">8:20</div>
+      <div class="node"><div class="done"><b>✅ 오늘 일정 확정</b><br><small>박물관 → 동문시장 → 카페 · 8:30에 우산 챙겨 출발</small></div></div>
+      <div class="side"></div>
+    </div>
+
+    <div class="uf-sum">
+      <h3>🔴 헤맬 수 있는 지점 5곳 정리</h3>
+      <table>
+        <thead><tr><th>지점</th><th>왜 헤매나요</th><th>고칠 방법</th></tr></thead>
+        <tbody>
+          <tr><td>① 첫 화면</td><td>비가 와도 화면이 어제와 같고, 야외 장소 표시가 없어요</td><td>야외·실내 표시 → 나중에 날씨 맞춤 대안 배너</td></tr>
+          <tr><td>② 장소 빼기</td><td>빼는 동작이 숨어 있고, 채울 장소는 다른 탭에 있어요</td><td>카드에 [바꾸기] 버튼 → '지금 근처'로 연결</td></tr>
+          <tr><td>③ 지금 근처</td><td>숙소 기준이라 오늘 동선 근처가 안 보여요</td><td>[숙소 근처 / 오늘 동선 근처] 전환</td></tr>
+          <tr><td>④ 다시 짜기</td><td>담은 장소가 맨 아래에 붙기만 해요</td><td>담으면 자동으로 다시 짜고 알려 주기</td></tr>
+          <tr><td>⑤ 버스 시간</td><td>출발 시간이 다른 탭에 있어요</td><td>일정 화면에 첫 버스와 나갈 시간 함께 보여 주기</td></tr>
+        </tbody>
+      </table>
+      <p class="pick">💡 다섯 곳 중 ②·③·⑤는 <b>탭을 오가야 해서</b> 생겨요. A안의 단점과 같은 이유라서, 비교에서 말한 대로 '지금 근처'를 지도로 만들고 일정 화면에 바꾸기·버스 시간을 붙이면 대부분 풀려요. 시간이 실제로 얼마나 줄어드는지는 화면 그림으로 사용자 테스트를 해서 확인해야 해요.</p>
+    </div>
   </section>
 
   <footer>
