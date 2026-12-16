@@ -11,6 +11,7 @@ farm-report.html · farm-report.xlsx · farm-report.docx를 다시 만들 때 �
 | `make_tallies.ps1` | 문항별 집계를 `tallies.json`으로 저장 |
 | `build_xlsx.ps1` | `tallies.json` → farm-report.xlsx (문항별 시트 + 연결된 차트) |
 | `content.json` | Word 문서에 들어갈 글 (분석, 인사이트, 그룹, 페르소나) |
+| `build_survey_xlsx.ps1` | 설문지를 `설문지-양식.xlsx` 모양으로 채운 docs/농산물설문지.xlsx와, 응답 엑셀(docs/농산물설문조사.xlsx, GitHub에는 안 올림)을 만들어요 |
 | `build_docx.ps1` | `content.json` + `tallies.json` → farm-report.docx |
 | `render_pages.ps1`, `verify_xlsx.ps1` | Word 페이지 그림으로 확인, Excel 차트 연결 확인 |
 
