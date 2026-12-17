@@ -1478,6 +1478,8 @@ document.getElementById('phone').addEventListener('click', e => {
   }
 });
 
+// 랜딩페이지의 '지금 써 보기'(index.html#prefs)는 언어·첫 질문을 건너뛰고 취향 질문부터 시작해요
+if (location.hash === '#prefs') { S.lang = 'ko'; S.screen = 'prefs'; S.pstep = 0; }
 render();
 </script>
 </body>

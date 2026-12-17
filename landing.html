@@ -28,7 +28,9 @@
   .phone{justify-self:center;width:320px;height:592px;box-sizing:border-box;border:10px solid var(--ink);border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 18px 40px #2F34374d}
   .phone iframe{width:360px;height:672px;border:0;transform:scale(.8333);transform-origin:0 0}
   section{padding:48px 0}
-  h2{font-size:clamp(24px,4vw,34px);margin:0 0 8px}
+  h2{font-size:clamp(24px,4vw,34px);margin:0 0 8px;text-wrap:balance}
+  img{max-width:100%}
+  .wrap{overflow-x:clip}
   .sub{color:var(--ink-m);margin:0 0 28px}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 2px 10px #0000000d}
@@ -46,10 +48,19 @@
   .gal img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;background:var(--sea-l)}
   .gal figcaption{font-weight:700;margin-top:6px}
   .gal small{display:block;color:var(--ink-m);font-size:12px;font-weight:400}
+  .feature{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .shots figure{margin:0}
+  .shots img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 12px 28px #2F34373d}
+  .shots figcaption{text-align:center;font-weight:700;font-size:15px;margin-top:10px}
+  .shots figure:nth-child(2){margin-top:28px}
+  .ticks{padding:0;margin:0 0 22px;list-style:none}
+  .ticks li{position:relative;padding-left:30px;margin-bottom:10px}
+  .ticks li::before{content:"✓";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--sea-btn);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center}
   .final{text-align:center;background:var(--ink);color:#fff;border-radius:28px;padding:44px 20px;margin:20px 0 40px}
   .final p{color:#ffffffcc;margin:6px 0 22px}
   footer{padding:0 0 40px;color:var(--ink-m);font-size:14px;text-align:center}
-  @media(max-width:820px){.hero{grid-template-columns:1fr}.phone{display:none}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.gal{grid-template-columns:1fr 1fr}}
+  @media(max-width:820px){.feature{grid-template-columns:minmax(0,1fr)}.shots figure:nth-child(2){margin-top:0}.hero{grid-template-columns:minmax(0,1fr)}.phone{display:none}.cards{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -63,10 +74,28 @@
         <span class="chip">콕 집어 주는 제주 친구</span>
         <h1>헛걸음 없이,<br><em>콕 집어 줄게예</em></h1>
         <p class="lead">질문 4개만 답하면, 오늘 나한테 맞는 오름 3곳을 골라 드려요. 비 오는 날 다녀올 수 있는지도 같이 따져서요.</p>
-        <div class="cta"><a class="btn p" href="index.html">지금 써 보기</a><a class="btn l" href="#how">어떻게 쓰나요?</a></div>
+        <div class="cta"><a class="btn p" href="index.html#prefs">지금 써 보기</a><a class="btn l" href="#how">어떻게 쓰나요?</a></div>
       </div>
       <div class="phone" aria-label="제주콕 앱 미리보기"><iframe src="index.html" title="제주콕 앱 미리보기" loading="lazy"></iframe></div>
     </div>
+
+    <section class="feature" aria-labelledby="nf">
+      <div class="shots">
+        <figure><img src="images/landing/prefs-1.png" alt="취향 질문 화면: 누구와 가나요? 혼자, 친구, 연인, 가족 중에서 고르는 첫 질문" loading="lazy"><figcaption>① 질문 4개에 눌러서 답해요</figcaption></figure>
+        <figure><img src="images/landing/result.png" alt="추천 결과 화면: 성산일출봉 그림과 오르는 시간, 난이도, 추천 이유가 나온 카드" loading="lazy"><figcaption>② 어울리는 오름 3곳이 나와요</figcaption></figure>
+      </div>
+      <div class="ftext">
+        <span class="chip">새 기능</span>
+        <h2 id="nf">취향만 고르면 오름 3곳을 추천해 드려요</h2>
+        <p class="sub">누구와 가는지, 얼마나 걸을지, 시간, 보고 싶은 풍경만 골라 보세요. 고른 답에 점수를 매겨서 가장 잘 맞는 3곳을 골라 드려요.</p>
+        <ul class="ticks">
+          <li>카드마다 <b>오름 그림, 이름, 추천 이유, 오르는 시간, 난이도</b>가 한눈에 보여요.</li>
+          <li>마음에 안 들면 <b>다시 추천 받기</b>로 다음 3곳을, 취향이 바뀌면 <b>취향 바꾸기</b>를 눌러요.</li>
+          <li><b>결과 복사하기</b>로 친구에게 보낼 글을 바로 만들어요.</li>
+        </ul>
+        <a class="btn p" href="index.html#prefs">내 취향 골라 보기</a>
+      </div>
+    </section>
 
     <section aria-labelledby="f">
       <h2 id="f">제주콕이 해 주는 일</h2>
@@ -103,7 +132,7 @@
     <div class="final">
       <h2>오늘, 어디 오를까예?</h2>
       <p>질문 4개면 충분해요.</p>
-      <a class="btn p" href="index.html">제주콕 시작하기</a>
+      <a class="btn p" href="index.html#prefs">제주콕 시작하기</a>
     </div>
   </main>
 
