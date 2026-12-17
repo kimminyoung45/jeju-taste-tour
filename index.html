@@ -168,6 +168,9 @@
   .course{margin:8px 0 0;font-size:15px}
   .ptitle{margin:6px 0 0;font-size:16px;font-weight:700;color:var(--ink)}
   .tipline{margin:8px 0 0;font-size:15px}
+  .share{margin:14px 0 0;padding:12px;background:var(--cream);border-radius:14px}
+  .share label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+  .share input{width:100%;min-height:44px;box-sizing:border-box;border:1.5px solid var(--ink-m);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff;margin-bottom:10px}
   .place .swap.quiet{background:#fff;border:1.5px solid #0002;color:var(--ink-m);width:44px;padding:0;font-size:20px}
   .place .top-r{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .demo{font-size:13px;color:var(--ink-m);text-align:center;margin-top:14px}
@@ -950,18 +953,18 @@ const TIME_WHY = { short:['1~2시간에 다녀오기 좋아요','1~2시간에 �
 function scoreOreum(o, P) {
   const parts = []; let score = 0;
   const m = o.climbMin, lim = +P.walk || 60;
-  if (P.who && o.companions.includes(WHO_KO[P.who])) { score += 3; parts.push({ ko:WHO_WHY[P.who][0], mid:WHO_WHY[P.who][1], en:WHO_WHY[P.who][2] }); }
+  if (P.who && o.companions.includes(WHO_KO[P.who])) { score += 3; parts.push({ k:'who', ko:WHO_WHY[P.who][0], mid:WHO_WHY[P.who][1], en:WHO_WHY[P.who][2] }); }
   if (m <= lim) {
-    if (m >= lim / 2) { score += 3; parts.push({ ko:`${m}분이면 올라서 체력에 맞아요`, mid:`${m}분이면 올라서 체력에 맞고`, en:`${m} min climb fits your legs` }); }
-    else { score += 2; parts.push({ ko:`${m}분이라 가볍게 걸을 수 있어요`, mid:`${m}분이라 가볍게 걸을 수 있고`, en:`${m} min, an easy stroll` }); }
+    if (m >= lim / 2) { score += 3; parts.push({ k:'walk', ko:`${m}분이면 올라서 체력에 맞아요`, mid:`${m}분이면 올라서 체력에 맞고`, en:`${m} min climb fits your legs` }); }
+    else { score += 2; parts.push({ k:'walk', ko:`${m}분이라 가볍게 걸을 수 있어요`, mid:`${m}분이라 가볍게 걸을 수 있고`, en:`${m} min, an easy stroll` }); }
   }
-  else if (m <= lim + 10) { score += 1; parts.push({ ko:`${m}분이라 조금만 더 걸으면 돼요`, mid:`${m}분이라 조금만 더 걸으면 되고`, en:`${m} min, just a little more walking` }); }
+  else if (m <= lim + 10) { score += 1; parts.push({ k:'walk', ko:`${m}분이라 조금만 더 걸으면 돼요`, mid:`${m}분이라 조금만 더 걸으면 되고`, en:`${m} min, just a little more walking` }); }
   else if (m > lim + 20) score -= 3;
   const T = P.time;
-  if ((T === 'short' && m <= 20) || (T === 'half' && m >= 20 && m <= 60) || (T === 'day' && m >= 30)) { score += 2; parts.push({ ko:TIME_WHY[T][0], mid:TIME_WHY[T][1], en:TIME_WHY[T][2] }); }
+  if ((T === 'short' && m <= 20) || (T === 'half' && m >= 20 && m <= 60) || (T === 'day' && m >= 30)) { score += 2; parts.push({ k:'time', ko:TIME_WHY[T][0], mid:TIME_WHY[T][1], en:TIME_WHY[T][2] }); }
   else if (T === 'day' || (T === 'half' && m < 20)) score += 1;
-  if (P.view && P.view !== 'any' && o.moods.includes(VIEW_TAG[P.view])) { score += 4; parts.push({ ko:`${VIEW_OBJ[P.view][0]} 볼 수 있어요`, mid:`${VIEW_OBJ[P.view][0]} 볼 수 있고`, en:`${VIEW_OBJ[P.view][1]} to enjoy` }); }
-  if (S.rain && o.rainy && o.rainy.ok) { score += 0.5; parts.push({ ko:'비 오는 날도 다녀올 만해요', mid:'비 오는 날도 다녀올 만하고', en:'OK to visit in light rain' }); }
+  if (P.view && P.view !== 'any' && o.moods.includes(VIEW_TAG[P.view])) { score += 4; parts.push({ k:'view', ko:`${VIEW_OBJ[P.view][0]} 볼 수 있어요`, mid:`${VIEW_OBJ[P.view][0]} 볼 수 있고`, en:`${VIEW_OBJ[P.view][1]} to enjoy` }); }
+  if (S.rain && o.rainy && o.rainy.ok) { score += 0.5; parts.push({ k:'rain', ko:'비 오는 날도 다녀올 만해요', mid:'비 오는 날도 다녀올 만하고', en:'OK to visit in light rain' }); }
   return { score, parts };
 }
 function whyLine(parts) {
@@ -1064,8 +1067,43 @@ function aiBox() {
   return `<div class="aibox ${st}">${head}${body}</div>`;
 }
 
+/* ---------- 결과 복사하기: 친구에게 보내기 좋은 글 ---------- */
+const SHARE_URL = 'https://kimminyoung45.github.io/jeju-taste-tour/';
+// 지금 화면에 보이는 3곳 (AI 답을 보고 있으면 AI 추천, 아니면 규칙 추천)
+function recoPicks() { return (aiAvailable() && S.ai.status === 'ok' && !S.ai.showRule) ? S.ai.picks : recommend(); }
+// 이유는 첫 문장 한 줄만
+function oneLineReason(p) {
+  if (!p.ai) { let ps = p.parts.filter(x => x.k === 'who' || x.k === 'view'); if (!ps.length) ps = p.parts.slice(0, 2); return whyLine(ps); }   // 규칙 추천은 동행·풍경 이유만 짧게
+  const s = p.reason.replace(/\s+/g, ' ').trim();
+  return s.split(/(?<=[.!?])\s+/)[0];
+}
+function shareText(picks) {
+  const en = S.lang === 'en';
+  const name = (S.shareName || '').replace(/\s+/g, ' ').trim();
+  const head = en ? (name ? `Today's 3 oreums for ${name}` : `Today's 3 oreums`) : (name ? `${name} 님을 위한 오늘의 오름 3곳` : '오늘의 오름 3곳');
+  const items = picks.map((p, i) => {
+    const o = p.o, nm = en ? (EN[o.id] || o.name) : o.name;
+    return `${i + 1}. ${nm} · ${en ? 'about ' + o.climbMin + ' min' : '약 ' + o.climbMin + '분'}\n${oneLineReason(p)}`;
+  });
+  return [head, ...items, `${en ? 'JejuKok (제주콕)' : '제주콕'} · ${SHARE_URL}`].join('\n\n');
+}
+async function copyResult() {
+  const text = shareText(recoPicks());
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { /* 아래 방법으로 다시 */ }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  toast(ok ? t('복사했어요. 카톡에 붙여 넣어 보세요.', 'Copied. Paste it into your chat.') : t('복사하지 못했어요. 브라우저 설정을 확인해 주세요.', 'Could not copy. Please check your browser settings.'));
+}
+document.getElementById('phone').addEventListener('input', e => { if (e.target.id === 'sharename') S.shareName = e.target.value.slice(0, 12); });
+
 function vReco() {
-  const picks = (aiAvailable() && S.ai.status === 'ok' && !S.ai.showRule) ? S.ai.picks : recommend();
+  const picks = recoPicks();
   const card = (p, i) => {
     const o = p.o, inApp = !!byId(o.id), inPlan = S.plan.includes(o.id);
     const cls = o.difficulty === '쉬움' ? 'ok' : o.difficulty === '보통' ? 'info' : 'wait';
@@ -1091,6 +1129,9 @@ function vReco() {
     ${aiBox()}
     <p class="rsum">${prefSummary()}</p>
     ${picks.map(card).join('')}
+    <div class="share"><label for="sharename">${t('받는 사람 이름 (선택)','Name of your friend (optional)')}</label>
+      <input id="sharename" type="text" maxlength="12" autocomplete="off" placeholder="${t('예: 민지','e.g. Mina')}" value="${esc(S.shareName || '')}">
+      <button class="btn p" data-act="copyres">📋 ${t('결과 복사하기','Copy my picks')}</button></div>
     <div class="row" style="margin:14px 0 0"><button class="btn l" data-act="prefs">${t('취향 다시 고르기','Choose again')}</button><button class="btn s" data-act="tab" data-v="home">${t('오늘 하루로','To my day')}</button></div>
     <p class="demo">${t('점수 규칙은 docs/추천규칙.md에 있어요. 시간·난이도는 대략의 값이에요.','Scoring rules are in docs/추천규칙.md. Times and levels are approximate.')}</p>`;
 }
@@ -1316,6 +1357,7 @@ document.getElementById('phone').addEventListener('click', e => {
     case 'ppick': S.prefs[key] = v; S.ai = { status:'idle' }; if (S.pstep < 3) S.pstep++; render(); break;
     case 'aireq': askAi(); break;
     case 'airule': S.ai.showRule = !S.ai.showRule; render(); break;
+    case 'copyres': copyResult(); break;
     case 'reco':
       S.prefsDone = true; S.ai = { status:'idle' }; resetStack(); go('loading');
       setTimeout(() => go('reco'), 900);
