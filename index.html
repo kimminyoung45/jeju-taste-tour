@@ -166,6 +166,8 @@
   .aibox .btn{min-height:46px;font-size:16px}
   .rscore.ai{background:var(--sea-btn);color:#fff;font-size:16px}
   .course{margin:8px 0 0;font-size:15px}
+  .ptitle{margin:6px 0 0;font-size:16px;font-weight:700;color:var(--ink)}
+  .tipline{margin:8px 0 0;font-size:15px}
   .place .swap.quiet{background:#fff;border:1.5px solid #0002;color:var(--ink-m);width:44px;padding:0;font-size:20px}
   .place .top-r{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .demo{font-size:13px;color:var(--ink-m);text-align:center;margin-top:14px}
@@ -1010,7 +1012,7 @@ function buildAiRequest(system) {
   if (aiCfg().model) req.model = aiCfg().model;
   return req;
 }
-// 2) AI에게 받을 답: { picks:[ {id, reason, course} x 3 ] }. 형식이 틀리면 버리고 규칙 추천을 보여 줘요
+// 2) AI에게 받을 답: { picks:[ {id, title, reason, tip, course} x 3 ] }. 형식이 틀리면 버리고 규칙 추천을 보여 줘요
 function parseAiAnswer(ans) {
   if (!ans || !Array.isArray(ans.picks) || ans.picks.length !== 3) throw new Error('picks must be 3');
   const seen = new Set();
@@ -1018,10 +1020,13 @@ function parseAiAnswer(ans) {
     const o = p && ALL.find(x => x.id === p.id);                 // oreums.json 안에 있는 오름만 받아요
     if (!o || seen.has(o.id)) throw new Error('unknown or duplicate id');
     seen.add(o.id);
+    if (S.rain && !o.rainy.ok) throw new Error('not ok in rain');   // 비 오는 날을 고르면 비 오는 날 가능한 오름만 받아요
     const reason = typeof p.reason === 'string' ? p.reason.trim() : '';
     const course = typeof p.course === 'string' ? p.course.trim() : '';
-    if (!reason || reason.length > 120 || !course || course.length > 500) throw new Error('bad text');
-    return { o, ai:true, reason, course };
+    const title = typeof p.title === 'string' ? p.title.trim() : '';
+    const tip = typeof p.tip === 'string' ? p.tip.trim() : '';
+    if (!title || title.length > 60 || !reason || reason.length > 160 || !tip || tip.length > 100 || !course || course.length > 500) throw new Error('bad text');
+    return { o, ai:true, title, reason, tip, course };
   });
 }
 async function fetchTimed(url, opt = {}) {
@@ -1069,12 +1074,13 @@ function vReco() {
     return `<div class="rcard">
       <div class="rtop"><div class="no">${i + 1}</div><div class="rname"><h3>${nm}</h3>${subn ? `<div class="en">${subn}</div>` : ''}</div>
         ${p.ai ? `<span class="rscore ai" aria-label="${t('AI가 고른 곳','Picked by AI')}">AI</span>` : `<span class="rscore" aria-label="${t('점수','Score')} ${p.score}">${p.score}<small>${t('점',' pts')}</small></span>`}</div>
+      ${p.ai ? `<p class="ptitle">${esc(p.title)}</p>` : ''}
       <p class="rarea">${regionText(o)}</p>
       <div class="meta"><span class="tag ${cls}">${S.lang === 'en' ? LEVEL_EN[o.difficulty] : o.difficulty}</span><span class="tag info">🥾 ${o.climbMin}${t('분',' min')}</span>
         <span class="tag ${o.rainy.ok ? 'ok' : 'wait'}">${o.rainy.ok ? '☔ ' + t('비 와도 가능','OK in rain') : '☀️ ' + t('맑은 날 추천','Best when clear')}</span></div>
       ${S.lang === 'en' ? '' : `<p class="rone">${o.oneLine}</p>`}
       <div class="why"><b>${t('왜 추천했냐면','Why this one')}</b>${p.ai ? esc(p.reason) : whyLine(p.parts)}</div>
-      ${p.ai ? `<p class="course"><b>${t('코스','Course')}</b> ${esc(p.course)}</p>` : ''}
+      ${p.ai ? `<p class="tipline"><b>💡 ${t('꿀팁','Tip')}</b> ${esc(p.tip)}</p><p class="course"><b>${t('코스','Course')}</b> ${esc(p.course)}</p>` : ''}
       ${o.verify && o.verify.length && S.lang !== 'en' ? `<p class="vf">⚠️ ${o.verify[0]}</p>` : ''}
       ${inApp ? `<div class="row" style="margin-top:10px"><button class="btn l" data-act="detail" data-id="${o.id}">${t('자세히','Details')}</button>
         ${inPlan ? `<button class="btn g" disabled>${t('일정에 있어요','In my day')}</button>` : `<button class="btn p" data-act="addplace" data-id="${o.id}">${t('일정에 담기','Add to my day')}</button>`}</div>` : ''}
