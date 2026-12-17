@@ -125,6 +125,16 @@
   .skel{border-radius:18px;height:92px;margin-bottom:10px;background:linear-gradient(90deg,#EDE6DC 25%,#F7F2EA 50%,#EDE6DC 75%);background-size:200% 100%;animation:sk 1.1s infinite linear}
   .skel.s{height:64px}
   @keyframes sk{to{background-position:-200% 0}}
+  .loader{text-align:center;padding:36px 10px 20px}
+  .loader .bounce{display:inline-block;animation:hop 1s ease-in-out infinite}
+  .loader p{margin:10px 0 12px;font-size:16px;font-weight:700;color:var(--ink)}
+  .loader .dots i{display:inline-block;width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--orange,#F28C28);animation:dot 1.2s infinite ease-in-out}
+  .loader .dots i:nth-child(2){animation-delay:.2s;background:#1E8C93}
+  .loader .dots i:nth-child(3){animation-delay:.4s;background:#2F3437}
+  .aibox .loader{padding:6px 0 2px}
+  @keyframes hop{50%{transform:translateY(-12px)}}
+  @keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.loader .bounce,.loader .dots i{animation:none}}
   /* 영어 화면에서 한국어로만 있는 긴 글 */
   details.ko{background:#fff;border-radius:14px;border:1px solid #0000000d;padding:12px 14px;font-size:14px;color:var(--ink-m)}
   details.ko summary{cursor:pointer;font-weight:800;color:var(--ink);min-height:24px}
@@ -806,7 +816,7 @@ const S = {
   rain:true, swapping:null, base:'route', f:{open:true, short:false, season:false},
   detail:null, from:'home', reported:{}, queued:{}, bus:0, stopBig:false, flash:null,
   loc:null, push:null, offline:!navigator.onLine, sheet:null,
-  prefs:{ who:null, walk:null, time:null, view:null }, pstep:0, prefsDone:false, ai:{ status:'idle' }
+  prefs:{ who:null, walk:null, time:null, view:null }, pstep:0, prefsDone:false, seen:[], loadKind:'day', ai:{ status:'idle' }
 };
 const BUSES = [['8:42','8:30','9:20','8:00'],['9:20','9:08','10:05','8:38']];
 
@@ -904,7 +914,10 @@ function vError() {
     t('화면을 보여 주다가 문제가 생겼어요. 오늘 하루로 돌아갈게요.','Something went wrong on this screen.'),
     `<button class="btn p" data-act="recover">${t('오늘 하루로 돌아가기','Back to my day')}</button>`);
 }
+// 콘셉트 로딩: 콕이가 통통 튀고, 감귤색 점이 차례로 깜빡여요 (움직임 줄이기 설정이면 멈춰요)
+const loader = (msg, size = 84) => `<div class="loader" role="status" aria-live="polite"><div class="bounce">${kok(size)}</div><p>${msg}</p><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
 function vLoading() {
+  if (S.loadKind === 'reco') return `<div class="top"><h1 style="font-size:20px">${t('취향에 맞는 3곳','3 picks for you')}</h1></div>${loader(`${jj('콕!')}${t('취향에 맞는 오름을 콕 집는 중이에요…','Picking oreums that fit your taste…')}`)}`;
   return `<div class="top"><h1>${t('오늘 하루','My day')}</h1></div>
     ${say(t('콕이가 오늘 하루를 짜는 중이에요…','Kok-i is planning your day…'))}
     <div class="skel s"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
@@ -997,8 +1010,10 @@ function whyLine(parts) {
 }
 // 점수 높은 순 3곳. 같으면 고른 시간에 더 어울리는 곳(1~2시간: 짧은 곳 / 반나절: 30분에 가까운 곳 / 하루: 긴 곳), 그래도 같으면 목록 순서
 const tieGap = o => S.prefs.time === 'short' ? o.climbMin : S.prefs.time === 'day' ? -o.climbMin : Math.abs(o.climbMin - 30);
+// '다시 추천 받기'로 이미 보여 드린 곳(S.seen)은 빼고, 고른 답과 하나도 맞지 않는 곳(점수 0 이하)도 빼요. 남은 곳이 없으면 빈 결과 화면이에요
 function recommend() {
   return ALL.map((o, i) => ({ o, i, ...scoreOreum(o, S.prefs) }))
+    .filter(x => x.score > 0 && !S.seen.includes(x.o.id))
     .sort((a, b) => b.score - a.score || tieGap(a.o) - tieGap(b.o) || a.i - b.i).slice(0, 3);
 }
 function prefSummary() {
@@ -1032,7 +1047,7 @@ function buildAiRequest(system) {
     lang: S.lang === 'en' ? 'en' : 'ko',
     rain: !!S.rain,
     preferences: { who: WHO_KO[P.who], walkMinutes: +P.walk, time: TIME_KO[P.time], view: P.view === 'any' ? '다 좋아요' : VIEW_TAG[P.view], summary: prefSummary() },
-    oreums: ALL.map(o => ({ id:o.id, name:o.name, region:o.region, side:o.side || null, climbMin:o.climbMin, difficulty:o.difficulty,
+    oreums: ALL.filter(o => !S.seen.includes(o.id)).map(o => ({ id:o.id, name:o.name, region:o.region, side:o.side || null, climbMin:o.climbMin, difficulty:o.difficulty,
       companions:o.companions, moods:o.moods, rainy:o.rainy, oneLine:o.oneLine, verify:o.verify || [] }))
   };
   if (aiCfg().model) req.model = aiCfg().model;
@@ -1044,7 +1059,7 @@ function parseAiAnswer(ans) {
   const seen = new Set();
   return ans.picks.map(p => {
     const o = p && ALL.find(x => x.id === p.id);                 // oreums.json 안에 있는 오름만 받아요
-    if (!o || seen.has(o.id)) throw new Error('unknown or duplicate id');
+    if (!o || seen.has(o.id) || S.seen.includes(o.id)) throw new Error('unknown or duplicate id');
     seen.add(o.id);
     if (S.rain && !o.rainy.ok) throw new Error('not ok in rain');   // 비 오는 날을 고르면 비 오는 날 가능한 오름만 받아요
     const reason = typeof p.reason === 'string' ? p.reason.trim() : '';
@@ -1083,7 +1098,7 @@ function aiBox() {
   let body;
   if (st === 'off') body = `<p>${t('지금은 연결 안 함이에요. 아래 규칙 추천을 보여 드려요.','Not connected right now. Showing the rule-based picks below.')}</p>`;
   else if (st === 'idle') body = `<p>${t('고른 답과 오름 정보만 보내요.','Only your answers and oreum info are sent.')}</p><button class="btn s" data-act="aireq">${t('AI 추천 받기','Ask the AI')}</button>`;
-  else if (st === 'loading') body = `<p role="status">${t('추천을 고르는 중…','Picking your spots…')}</p>`;
+  else if (st === 'loading') body = loader(t('추천을 고르는 중…','Picking your spots…'), 56);
   else if (st === 'fail') body = `<p role="status">${t('AI가 답하지 못했어요. 규칙 추천을 대신 보여 드려요.','The AI couldn’t answer. Showing the rule-based picks instead.')}</p><button class="btn l" data-act="aireq">${t('다시 시도','Try again')}</button>`;
   else body = `<p>${S.ai.showRule ? t('규칙 추천을 보고 있어요.','Showing the rule-based picks.') : t('AI가 고른 3곳이에요. 오름 정보는 목록의 값이에요.','The AI’s 3 picks, using the data in our list.')}</p>
     <button class="btn l" data-act="airule">${S.ai.showRule ? t('AI 추천 보기','Show AI picks') : t('규칙 추천 보기','Show rule-based picks')}</button>`;
@@ -1135,6 +1150,14 @@ function oreumImg(o) {
 }
 function vReco() {
   const picks = recoPicks();
+  if (!picks.length) {   // 보여 드릴 오름이 없을 때 (고른 답에 맞는 곳이 없거나, 다시 추천으로 다 보여 드렸을 때)
+    const more = S.seen.length > 0;
+    return `<div class="top"><button class="back" data-act="back" aria-label="${t('뒤로','Back')}">←</button><h1 style="font-size:20px">${t('취향에 맞는 3곳','3 picks for you')}</h1></div>
+      ${empty(more ? t('더 보여 드릴 곳이 없어요','No more picks') : t('맞는 오름을 못 찾았어요','No oreum fits yet'),
+        more ? t('이 취향에 맞는 오름은 다 보여 드렸어요. 취향을 바꾸면 새로 골라 드릴게요.','You have seen every oreum that fits. Change your taste and I’ll pick again.')
+             : t('고른 답에 맞는 오름이 없어요. 걷는 시간을 늘리거나 다른 풍경을 골라 보세요.','Nothing fits those answers. Try a longer walk or a different view.'),
+        `<div class="row"><button class="btn p" data-act="prefs">${t('취향 바꾸기','Change my taste')}</button>${more ? `<button class="btn l" data-act="resetseen">${t('처음 추천 다시 보기','See the first picks')}</button>` : ''}</div>`)}`;
+  }
   const card = (p, i) => {
     const o = p.o, inApp = !!byId(o.id), inPlan = S.plan.includes(o.id);
     const cls = o.difficulty === '쉬움' ? 'ok' : o.difficulty === '보통' ? 'info' : 'wait';
@@ -1164,7 +1187,8 @@ function vReco() {
     <div class="share"><label for="sharename">${t('받는 사람 이름 (선택)','Name of your friend (optional)')}</label>
       <input id="sharename" type="text" maxlength="12" autocomplete="off" placeholder="${t('예: 민지','e.g. Mina')}" value="${esc(S.shareName || '')}">
       <button class="btn p" data-act="copyres">📋 ${t('결과 복사하기','Copy my picks')}</button></div>
-    <div class="row" style="margin:14px 0 0"><button class="btn l" data-act="prefs">${t('취향 다시 고르기','Choose again')}</button><button class="btn s" data-act="tab" data-v="home">${t('오늘 하루로','To my day')}</button></div>
+    <div class="row" style="margin:14px 0 0"><button class="btn p" data-act="rerec">🔄 ${t('다시 추천 받기','Recommend again')}</button><button class="btn l" data-act="prefs">${t('취향 바꾸기','Change my taste')}</button></div>
+    <div class="row" style="margin:10px 0 0"><button class="btn s" data-act="tab" data-v="home">${t('오늘 하루로','To my day')}</button></div>
     <p class="demo">${t('점수 규칙은 docs/추천규칙.md에 있어요. 시간·난이도는 대략의 값이에요.','Scoring rules are in docs/추천규칙.md. Times and levels are approximate.')}</p>`;
 }
 function vPrefs() {
@@ -1386,14 +1410,24 @@ document.getElementById('phone').addEventListener('click', e => {
       go('prefs', { pstep:0 }, true); break;
     }
     case 'pprev': if (S.pstep > 0) { S.pstep--; render(); } else goBack(); break;
-    case 'ppick': S.prefs[key] = v; S.ai = { status:'idle' }; if (S.pstep < 3) S.pstep++; render(); break;
+    case 'ppick': S.prefs[key] = v; S.ai = { status:'idle' }; S.seen = []; if (S.pstep < 3) S.pstep++; render(); break;
     case 'aireq': askAi(); break;
     case 'airule': S.ai.showRule = !S.ai.showRule; render(); break;
     case 'copyres': copyResult(); break;
     case 'reco':
-      S.prefsDone = true; S.ai = { status:'idle' }; resetStack(); go('loading');
-      setTimeout(() => go('reco'), 900);
+      S.prefsDone = true; S.ai = { status:'idle' }; S.seen = []; resetStack(); go('loading', { loadKind:'reco' });
+      setTimeout(() => go('reco', { loadKind:'day' }), 900);
       break;
+    case 'rerec': {   // 다시 추천 받기: 지금 보여 드린 곳은 빼고 다음으로 어울리는 곳을 골라요 (AI 답을 보고 있었다면 AI에게 다시 물어요)
+      const wasAi = aiAvailable() && S.ai.status === 'ok' && !S.ai.showRule;
+      S.seen = [...new Set([...S.seen, ...recoPicks().map(p => p.o.id)])];
+      S.ai = { status:'idle' };
+      if (wasAi && recommend().length) { askAi(); break; }
+      go('loading', { loadKind:'reco' });
+      setTimeout(() => go('reco', { loadKind:'day' }), 700);
+      break;
+    }
+    case 'resetseen': S.seen = []; S.ai = { status:'idle' }; go('reco'); break;
     case 'recoview': go('reco', {}, true); break;
     case 'enter':
       go('loading');
