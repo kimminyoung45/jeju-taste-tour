@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제주콕 · 헛걸음 없이, 콕 집어 줄게예</title>
+<meta name="description" content="제주콕은 질문 4개로 오늘 가기 좋은 오름 3곳을 콕 집어 주는 제주 여행 앱 시안이에요.">
+<style>
+  :root{--tan:#F28C28;--tan-l:#FFE7CF;--sea:#1E8C93;--sea-l:#D7F0F1;--ink:#2F3437;--ink-m:#5B6266;--cream:#FFF8EF;--tan-btn:#B45309;--sea-btn:#177178}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;font-size:17px}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .logo{font-weight:800;font-size:20px;text-decoration:none}
+  .logo span{color:var(--tan)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:inherit;font-weight:700;text-decoration:none;border:2px solid transparent}
+  .btn.p{background:var(--tan-btn);color:#fff}
+  .btn.l{background:#fff;color:var(--sea-btn);border-color:var(--sea-btn)}
+  .btn:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:28px 0 56px}
+  .hero h1{font-size:clamp(32px,6vw,52px);line-height:1.2;margin:10px 0 14px}
+  .hero h1 em{font-style:normal;color:var(--tan-btn)}
+  .hero p.lead{font-size:19px;color:var(--ink-m);margin:0 0 24px}
+  .chip{display:inline-block;background:var(--sea-l);color:#0F5A5F;font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .phone{justify-self:center;width:320px;height:592px;box-sizing:border-box;border:10px solid var(--ink);border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 18px 40px #2F34374d}
+  .phone iframe{width:360px;height:672px;border:0;transform:scale(.8333);transform-origin:0 0}
+  section{padding:48px 0}
+  h2{font-size:clamp(24px,4vw,34px);margin:0 0 8px}
+  .sub{color:var(--ink-m);margin:0 0 28px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 2px 10px #0000000d}
+  .card .ic{width:48px;height:48px;border-radius:16px;background:var(--tan-l);display:grid;place-items:center;font-size:26px;margin-bottom:10px}
+  .card:nth-child(2) .ic{background:var(--sea-l)}
+  .card h3{margin:0 0 6px;font-size:19px}
+  .card p{margin:0;color:var(--ink-m);font-size:16px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s;padding:0;list-style:none;margin:0}
+  .steps li{background:#fff;border-radius:18px;padding:18px;counter-increment:s}
+  .steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sea-btn);color:#fff;font-weight:800;margin-bottom:8px}
+  .steps b{display:block}
+  .steps span{font-size:15px;color:var(--ink-m)}
+  .gal{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .gal figure{margin:0}
+  .gal img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;background:var(--sea-l)}
+  .gal figcaption{font-weight:700;margin-top:6px}
+  .gal small{display:block;color:var(--ink-m);font-size:12px;font-weight:400}
+  .final{text-align:center;background:var(--ink);color:#fff;border-radius:28px;padding:44px 20px;margin:20px 0 40px}
+  .final p{color:#ffffffcc;margin:6px 0 22px}
+  footer{padding:0 0 40px;color:var(--ink-m);font-size:14px;text-align:center}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}.phone{display:none}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.gal{grid-template-columns:1fr 1fr}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav"><a class="logo" href="#top">제주<span>콕</span></a><a class="btn l" href="index.html">앱 체험하기</a></header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <span class="chip">콕 집어 주는 제주 친구</span>
+        <h1>헛걸음 없이,<br><em>콕 집어 줄게예</em></h1>
+        <p class="lead">질문 4개만 답하면, 오늘 나한테 맞는 오름 3곳을 골라 드려요. 비 오는 날 다녀올 수 있는지도 같이 따져서요.</p>
+        <div class="cta"><a class="btn p" href="index.html">지금 써 보기</a><a class="btn l" href="#how">어떻게 쓰나요?</a></div>
+      </div>
+      <div class="phone" aria-label="제주콕 앱 미리보기"><iframe src="index.html" title="제주콕 앱 미리보기" loading="lazy"></iframe></div>
+    </div>
+
+    <section aria-labelledby="f">
+      <h2 id="f">제주콕이 해 주는 일</h2>
+      <p class="sub">한 화면에 결정할 일은 하나, 한 손으로 쓰는 모바일 앱이에요.</p>
+      <div class="cards">
+        <div class="card"><div class="ic">🍊</div><h3>취향에 맞는 3곳</h3><p>누구와, 얼마나 걸을지, 시간, 보고 싶은 풍경을 고르면 25곳 중 어울리는 3곳을 추천해요.</p></div>
+        <div class="card"><div class="ic">☔</div><h3>비 오는 날도 안심</h3><p>비 오는 날을 고르면 비 와도 다녀올 만한 오름을 먼저 챙겨요.</p></div>
+        <div class="card"><div class="ic">💌</div><h3>친구에게 바로 공유</h3><p>"결과 복사하기"를 누르면 추천 3곳이 카톡에 붙여 넣기 좋은 글로 복사돼요.</p></div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="h">
+      <h2 id="h">이렇게 써요</h2>
+      <p class="sub">가입 없이 바로 시작해요.</p>
+      <ol class="steps">
+        <li><b>취향 고르기</b><span>동행·걷는 시간·풍경 등 질문 4개</span></li>
+        <li><b>콕이가 고르는 중</b><span>답에 점수를 매겨 3곳을 뽑아요</span></li>
+        <li><b>그림과 이유 보기</b><span>오름 그림, 오르는 시간, 난이도, 추천 이유</span></li>
+        <li><b>마음에 안 들면?</b><span>"다시 추천 받기"로 다음 3곳을 봐요</span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="g">
+      <h2 id="g">추천 결과에 이런 그림이 나와요</h2>
+      <p class="sub">오름마다 한 장씩, 같은 일러스트 느낌으로 만들었어요.</p>
+      <div class="gal">
+        <figure><img src="images/seongsan-ilchulbong.png" alt="성산일출봉 일러스트" loading="lazy"><figcaption>성산일출봉<small>AI로 만든 이미지</small></figcaption></figure>
+        <figure><img src="images/saebyeol-oreum.png" alt="새별오름 일러스트" loading="lazy"><figcaption>새별오름<small>AI로 만든 이미지</small></figcaption></figure>
+        <figure><img src="images/songaksan.png" alt="송악산 일러스트" loading="lazy"><figcaption>송악산<small>AI로 만든 이미지</small></figcaption></figure>
+        <figure><img src="images/seoubong.png" alt="서우봉 일러스트" loading="lazy"><figcaption>서우봉<small>AI로 만든 이미지</small></figcaption></figure>
+      </div>
+    </section>
+
+    <div class="final">
+      <h2>오늘, 어디 오를까예?</h2>
+      <p>질문 4개면 충분해요.</p>
+      <a class="btn p" href="index.html">제주콕 시작하기</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>제주콕은 학습용으로 만든 앱 시안이에요. 오름 정보와 설문 답은 연습용 데이터이고, 오르는 시간·난이도는 대략의 값이에요. 가기 전에 꼭 최신 안내를 확인해 주세요.<br>그림은 모두 AI로 만든 일러스트예요.</p>
+  </footer>
+</div>
+</body>
+</html>
