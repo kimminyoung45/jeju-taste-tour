@@ -132,6 +132,18 @@
   .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-18px;margin-right:-18px;padding:0 18px}
   .chips.scroll::-webkit-scrollbar{display:none}
   .chips.scroll .chip{flex:0 0 auto}
+  /* 취향 입력 */
+  .ptop{display:flex;align-items:center;gap:12px}
+  .pcount{font-size:17px;font-weight:900}
+  .pcount small{font-size:13px;color:var(--ink-m);font-weight:700;margin-left:6px}
+  .pbar{height:8px;border-radius:4px;background:#0000001a;margin:12px 0 4px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--tan-btn);border-radius:4px;transition:width .25s}
+  .opts .opt:last-child:nth-child(odd){grid-column:1/-1}
+  .prefs .q{font-size:22px;font-weight:800;margin:14px 0 8px}
+  .prefs .kok{margin:0 0 12px}
+  .prefcard{display:block;width:100%;text-align:left;background:#fff;border:2px dashed var(--tan-btn);border-radius:18px;padding:12px 14px;min-height:56px;margin:12px 0 0}
+  .prefcard b{display:block;font-size:16px}
+  .prefcard small{display:block;font-size:13px;color:var(--ink-m);margin-top:2px}
   .place .swap.quiet{background:#fff;border:1.5px solid #0002;color:var(--ink-m);width:44px;padding:0;font-size:20px}
   .place .top-r{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .demo{font-size:13px;color:var(--ink-m);text-align:center;margin-top:14px}
@@ -147,7 +159,7 @@
   .mine{margin-top:16px;background:#fff;border-radius:18px;padding:14px;border:1px solid #0000000d;display:flex;gap:12px;align-items:center}
   .mine .n{flex:0 0 56px;height:56px;border-radius:16px;background:var(--sea-l);color:#0F5A5F;display:grid;place-items:center;text-align:center;line-height:1.1}
   .mine .n b{font-size:22px;display:block}
-  .mine .n small{font-size:12px;font-weight:700}
+  .mine .n small{font-size:13px;font-weight:700}
   .mine h3{margin:0;font-size:16px}
   .mine p{margin:3px 0 0;font-size:14px;color:var(--ink-m)}
 </style>
@@ -398,7 +410,8 @@ const S = {
   plan:['seongsan-ilchulbong','yongnuni-oreum','abu-oreum'].filter(id => byId(id)),
   rain:true, swapping:null, base:'route', f:{open:true, short:false, season:false},
   detail:null, from:'home', reported:{}, queued:{}, bus:0, stopBig:false, flash:null,
-  loc:null, push:null, offline:!navigator.onLine, sheet:null
+  loc:null, push:null, offline:!navigator.onLine, sheet:null,
+  prefs:{ who:null, walk:null, time:null, view:null }, pstep:0, prefsDone:false
 };
 const BUSES = [['8:42','8:30','9:20','8:00'],['9:20','9:08','10:05','8:38']];
 
@@ -544,6 +557,56 @@ function vStart() {
   </div>`;
 }
 
+/* ---------- 취향 입력 (질문 4개) ---------- */
+const PQ = () => [
+  { key:'who', q:t('누구와 가나요?','Who are you going with?'), say:t('같이 가는 사람에 따라 걷기 좋은 길이 달라져요.','Who you go with changes which trail suits you.'),
+    opts:[['solo','🙋',t('혼자','Solo')],['friend','👯',t('친구','Friends')],['couple','💑',t('연인','Partner')],['family','👨‍👩‍👧',t('가족','Family')]] },
+  { key:'walk', q:t('얼마나 걸을 수 있나요?','How far can you walk?'), say:t('꼭대기까지 걷는 시간이에요. 무리하지 않아도 괜찮아요.','This is the walk to the top. No need to push yourself.'),
+    opts:[['10','🚶',t('10분 안쪽','Up to 10 min')],['30','🥾',t('30분쯤','About 30 min')],['60','⛰️',t('1시간도 좋아요','An hour is fine')]] },
+  { key:'time', q:t('시간은 얼마나 있나요?','How much time do you have?'), say:t('시간에 맞춰 갈 곳 수를 정할게요.','I’ll pick the number of places to fit your time.'),
+    opts:[['short','⏱️',t('1~2시간','1–2 hours')],['half','🌤️',t('반나절','Half a day')],['day','🌅',t('하루 종일','All day')]] },
+  { key:'view', q:t('어떤 풍경을 보고 싶나요?','What view do you want?'), say:t('하나만 골라 주세요. 그 풍경이 있는 곳을 먼저 콕 집어 드릴게요.','Pick one. I’ll choose places with that view first.'),
+    opts:[['sunrise','🌅',t('일출','Sunrise')],['sea','🌊',t('바다 전망','Sea view')],['susuki','🌾',t('억새','Silver grass')],['forest','🌲',t('숲길','Forest trail')],['sunset','🌇',t('노을','Sunset')],['any','🍊',t('다 좋아요','Anything')]] }
+];
+const VIEW_RE = { sunrise:/일출|해 뜨|해 뜰/, sea:/바다/, susuki:/억새/, forest:/삼나무|숲/, sunset:/노을/ };
+const textOf = o => [o.story, o.seasonText, ...(o.description || [])].join(' ');
+function recommend() {
+  const P = S.prefs, lim = +P.walk || 60, n = { short:1, half:2, day:3 }[P.time] || 3;
+  const score = o => {
+    const m = (o.walk && o.walk.toSummitMin) || 0;
+    let s = m <= lim ? 2 : -((m - lim) / 10);
+    if (P.view && P.view !== 'any' && VIEW_RE[P.view].test(textOf(o))) s += 3;
+    if (P.who === 'family' && m > 20) s -= 1;
+    if (restricted(o)) s -= 5;
+    return s;
+  };
+  return OREUMS.slice().sort((a, b) => score(b) - score(a)).slice(0, n);
+}
+function prefSummary() {
+  return PQ().map(q => { const o = q.opts.find(x => x[0] === S.prefs[q.key]); return o ? o[2] : ''; }).filter(Boolean).join(' · ');
+}
+function prefCard() {
+  return S.prefsDone
+    ? `<button class="prefcard" data-act="prefs"><b>🍊 ${t('내 취향','My taste')}: ${prefSummary()}</b><small>${t('눌러서 다시 고르기','Tap to choose again')}</small></button>`
+    : `<button class="prefcard" data-act="prefs"><b>🍊 ${t('내 취향 알려 주기','Tell me your taste')}</b><small>${t('질문 4개 · 취향에 맞게 다시 짜 드려요','4 questions · I’ll re-plan your day')}</small></button>`;
+}
+function vPrefs() {
+  const qs = PQ(), q = qs[S.pstep], last = S.pstep === qs.length - 1;
+  return `<div class="start prefs">
+    <div class="ptop"><button class="back" data-act="pprev" aria-label="${S.pstep ? t('이전 질문','Previous question') : t('뒤로','Back')}">←</button>
+      <div class="pcount" aria-label="${t('질문','Question')} ${S.pstep + 1} / ${qs.length}">${S.pstep + 1}/${qs.length}<small>${t('내 취향','My taste')}</small></div></div>
+    <div class="pbar" role="progressbar" aria-valuemin="1" aria-valuemax="${qs.length}" aria-valuenow="${S.pstep + 1}"><i style="width:${(S.pstep + 1) / qs.length * 100}%"></i></div>
+    <div class="q">${q.q}</div>
+    ${say(q.say)}
+    <div class="opts">${q.opts.map(([v, e, l]) => `<button class="opt ${S.prefs[q.key] === v ? 'on' : ''}" data-act="ppick" data-key="${q.key}" data-v="${v}" aria-pressed="${S.prefs[q.key] === v}"><span>${e}</span>${l}</button>`).join('')}</div>
+    <div class="grow"></div>
+    ${last ? (S.prefs.view
+      ? `<button class="btn p" style="margin-top:14px" data-act="reco">${t('추천 받기','Get picks')}</button>`
+      : `<p class="demo" style="margin-top:14px">${t('풍경을 하나 골라 주세요.','Pick one view.')}</p>`) : ''}
+    ${S.pstep > 0 ? `<button class="btn g" style="margin-top:10px" data-act="pprev">${t('← 이전 질문','← Back')}</button>` : ''}
+  </div>`;
+}
+
 /* ---------- 2. 오늘 하루 ---------- */
 function demoBox() {
   return `<div class="demobox"><span>${t('시연용','Demo')}</span>
@@ -572,6 +635,7 @@ function vHome() {
   return `<div class="top"><h1>${t('오늘 하루, 콕 집어 뒀어요','Your day, picked for you')}</h1></div>
     ${offBar()}
     ${bad ? msg + top : top + msg}
+    ${prefCard()}
     <div>${plan.map((o, i) => `
       ${i > 0 ? `<div class="link">${S.move === 'car' ? '🚗' : '🚌'} ${t('약 ' + (town(o) === town(plan[i-1]) ? 15 : 40) + '분 (예시)', 'about ' + (town(o) === town(plan[i-1]) ? 15 : 40) + ' min (sample)')}</div>` : ''}
       <div class="card place ${restricted(o) ? 'warn' : ''} ${S.flash === o.id ? 'flash' : ''}">
@@ -710,7 +774,7 @@ function vBus() {
 }
 
 function vTabs() {
-  if (['start','error','loading'].includes(S.screen)) return '';
+  if (['start','error','loading','prefs'].includes(S.screen)) return '';
   const tab = S.screen === 'detail' ? S.from : S.screen;
   const b = (v, e, ko, en) => `<button class="${tab === v ? 'on' : ''}" data-act="tab" data-v="${v}" ${tab === v ? 'aria-current="page"' : ''}><b>${e}</b>${t(ko, en)}</button>`;
   return b('home','🗓️','오늘 하루','My day') + b('bus', S.move === 'car' ? '🚗' : '🚌', S.move === 'car' ? '가는 길' : '버스', S.move === 'car' ? 'Drive' : 'Bus') + b('near','📍','콕! 근처','Nearby');
@@ -718,7 +782,7 @@ function vTabs() {
 
 function render() {
   document.documentElement.lang = S.lang === 'en' ? 'en' : 'ko';
-  const views = { start:vStart, loading:vLoading, home:vHome, near:vNear, detail:vDetail, bus:vBus, error:vError };
+  const views = { start:vStart, prefs:vPrefs, loading:vLoading, home:vHome, near:vNear, detail:vDetail, bus:vBus, error:vError };
   let html;
   try { html = (views[S.screen] || vError)(); }
   catch (e) { console.error(e); S.screen = 'error'; html = vError(); }
@@ -739,6 +803,20 @@ document.getElementById('phone').addEventListener('click', e => {
   switch (act) {
     case 'pick': S[key] = v; S.step++; render(); break;
     case 'stepback': S.step--; render(); break;
+    case 'prefs': {
+      const m = { solo:'solo', friend:'friend', couple:'couple', family:'family' };
+      if (!S.prefs.who && m[S.who]) S.prefs.who = S.who; // 시작할 때 고른 동행을 미리 골라 둬요
+      go('prefs', { pstep:0 }, true); break;
+    }
+    case 'pprev': if (S.pstep > 0) { S.pstep--; render(); } else goBack(); break;
+    case 'ppick': S.prefs[key] = v; if (S.pstep < 3) S.pstep++; render(); break;
+    case 'reco': {
+      S.plan = recommend().map(o => o.id); sortRoute(); S.prefsDone = true;
+      resetStack(); go('loading');
+      setTimeout(() => { go('home', { swapping:null, flash:S.plan[0] });
+        toast(`${jj('콕!')}${t(`취향에 맞춰 ${S.plan.length}곳을 골랐어요.`, `Picked ${S.plan.length} place(s) for your taste.`)}`); }, 900);
+      break;
+    }
     case 'enter':
       go('loading');
       setTimeout(() => { go('home'); toast(`${jj('혼저옵서예!')}${t('오늘 하루를 콕 집어 뒀어요.','Your day is ready.')}`); }, 900);
