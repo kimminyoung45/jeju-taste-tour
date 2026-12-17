@@ -3,10 +3,10 @@
 # - answers /config.js with a TEST config (AI on, endpoint /recommend); the real config.js is untouched
 # - POST /recommend: saves the request in queue/<id>.req.json and waits for queue/<id>.res.json
 #   (a helper that plays the AI writes that file)
-param([int]$Port = 8780, [int]$WaitSec = 150)
+param([int]$Port = 8780, [int]$WaitSec = 150, [string]$QueueDir = '')
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$Queue = Join-Path $PSScriptRoot 'queue'
+$Queue = if ($QueueDir) { $QueueDir } else { Join-Path $PSScriptRoot 'queue' }
 New-Item -ItemType Directory -Force $Queue | Out-Null
 Get-ChildItem $Queue -File -ErrorAction SilentlyContinue | Remove-Item -Force
 $utf8 = New-Object Text.UTF8Encoding($false)
