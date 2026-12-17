@@ -158,6 +158,14 @@
   .vf{margin:8px 0 0;font-size:13px;color:#8A3F06}
   .rsum{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--ink-m)}
   .btn.g:disabled{cursor:default;color:var(--ink-m)}
+  /* AI 추천 자리 */
+  .aibox{margin-top:12px;background:#fff;border:2px solid var(--sea-btn);border-radius:18px;padding:12px 14px}
+  .aibox.off{border-style:dashed;border-color:#0004}
+  .aibox b{display:block;font-size:16px}
+  .aibox p{margin:4px 0 8px;font-size:14px;color:var(--ink-m)}
+  .aibox .btn{min-height:46px;font-size:16px}
+  .rscore.ai{background:var(--sea-btn);color:#fff;font-size:16px}
+  .course{margin:8px 0 0;font-size:15px}
   .place .swap.quiet{background:#fff;border:1.5px solid #0002;color:var(--ink-m);width:44px;padding:0;font-size:20px}
   .place .top-r{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .demo{font-size:13px;color:var(--ink-m);text-align:center;margin-top:14px}
@@ -738,6 +746,7 @@
   "outro": "잘 다녀가라, 손주들아. 또 오라이!"
 }</script>
 
+<script src="config.js"></script>
 <script>
 // 데이터를 못 읽으면 DATA는 null이 되고, 오류 화면을 보여 줘요.
 let DATA = null;
@@ -769,7 +778,7 @@ const S = {
   rain:true, swapping:null, base:'route', f:{open:true, short:false, season:false},
   detail:null, from:'home', reported:{}, queued:{}, bus:0, stopBig:false, flash:null,
   loc:null, push:null, offline:!navigator.onLine, sheet:null,
-  prefs:{ who:null, walk:null, time:null, view:null }, pstep:0, prefsDone:false
+  prefs:{ who:null, walk:null, time:null, view:null }, pstep:0, prefsDone:false, ai:{ status:'idle' }
 };
 const BUSES = [['8:42','8:30','9:20','8:00'],['9:20','9:08','10:05','8:38']];
 
@@ -979,8 +988,79 @@ function regionText(o) {
   return o.region === '중산간' ? `제주 ${o.side}쪽 중산간` : `제주 ${o.region}쪽`;
 }
 const LEVEL_EN = { '쉬움':'Easy', '보통':'Moderate', '어려움':'Hard' };
+/* ---------- AI 추천 자리 (설정: config.js · 고정 지시: prompts/system-prompt.md · 구조: docs/AI연결구조.md) ---------- */
+// 화면에 AI가 준 글을 넣을 때는 꼭 이 함수를 거쳐요 (글 속의 < > 같은 기호가 코드로 읽히지 않게)
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const aiCfg = () => (typeof AI_CONFIG === 'undefined' ? {} : AI_CONFIG);
+const aiAvailable = () => !!(aiCfg().enabled && aiCfg().endpoint);
+const TIME_KO = { short:'1~2시간', half:'반나절', day:'하루 종일' };
+
+// 1) AI에게 보낼 요청: 고정 지시 + 취향 입력 + 오름 데이터
+function buildAiRequest(system) {
+  const P = S.prefs;
+  const req = {
+    version: 1,
+    system,
+    lang: S.lang === 'en' ? 'en' : 'ko',
+    rain: !!S.rain,
+    preferences: { who: WHO_KO[P.who], walkMinutes: +P.walk, time: TIME_KO[P.time], view: P.view === 'any' ? '다 좋아요' : VIEW_TAG[P.view], summary: prefSummary() },
+    oreums: ALL.map(o => ({ id:o.id, name:o.name, region:o.region, side:o.side || null, climbMin:o.climbMin, difficulty:o.difficulty,
+      companions:o.companions, moods:o.moods, rainy:o.rainy, oneLine:o.oneLine, verify:o.verify || [] }))
+  };
+  if (aiCfg().model) req.model = aiCfg().model;
+  return req;
+}
+// 2) AI에게 받을 답: { picks:[ {id, reason, course} x 3 ] }. 형식이 틀리면 버리고 규칙 추천을 보여 줘요
+function parseAiAnswer(ans) {
+  if (!ans || !Array.isArray(ans.picks) || ans.picks.length !== 3) throw new Error('picks must be 3');
+  const seen = new Set();
+  return ans.picks.map(p => {
+    const o = p && ALL.find(x => x.id === p.id);                 // oreums.json 안에 있는 오름만 받아요
+    if (!o || seen.has(o.id)) throw new Error('unknown or duplicate id');
+    seen.add(o.id);
+    const reason = typeof p.reason === 'string' ? p.reason.trim() : '';
+    const course = typeof p.course === 'string' ? p.course.trim() : '';
+    if (!reason || reason.length > 120 || !course || course.length > 500) throw new Error('bad text');
+    return { o, ai:true, reason, course };
+  });
+}
+async function fetchTimed(url, opt = {}) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), aiCfg().timeoutMs || 15000);
+  try { const res = await fetch(url, { ...opt, signal: ctl.signal }); if (!res.ok) throw new Error('http ' + res.status); return res; }
+  finally { clearTimeout(timer); }
+}
+async function askAi() {
+  if (!aiAvailable() || S.ai.status === 'loading') return;
+  const snapshot = JSON.stringify([S.prefs, S.lang, S.rain]);
+  S.ai = { status:'loading' }; render();
+  try {
+    const system = await (await fetchTimed(aiCfg().systemPromptPath || 'prompts/system-prompt.md')).text();
+    const res = await fetchTimed(aiCfg().endpoint, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(buildAiRequest(system)) });
+    const picks = parseAiAnswer(await res.json());
+    if (snapshot !== JSON.stringify([S.prefs, S.lang, S.rain])) return;   // 그 사이 취향을 바꿨으면 옛 답은 버려요
+    S.ai = { status:'ok', picks, showRule:false };
+  } catch (e) {
+    console.warn('AI 추천 실패, 규칙 추천으로 대신해요:', e);
+    if (snapshot !== JSON.stringify([S.prefs, S.lang, S.rain])) return;
+    S.ai = { status:'fail' };
+  }
+  if (S.screen === 'reco') render();
+}
+function aiBox() {
+  const st = aiAvailable() ? S.ai.status : 'off';
+  const head = `<b>🤖 ${t('AI 추천','AI picks')}</b>`;
+  let body;
+  if (st === 'off') body = `<p>${t('지금은 연결 안 함이에요. 아래 규칙 추천을 보여 드려요.','Not connected right now. Showing the rule-based picks below.')}</p>`;
+  else if (st === 'idle') body = `<p>${t('고른 답과 오름 정보만 보내요.','Only your answers and oreum info are sent.')}</p><button class="btn s" data-act="aireq">${t('AI 추천 받기','Ask the AI')}</button>`;
+  else if (st === 'loading') body = `<p role="status">${t('AI가 고르는 중이에요…','The AI is choosing…')}</p>`;
+  else if (st === 'fail') body = `<p role="status">${t('AI가 답하지 못했어요. 규칙 추천을 대신 보여 드려요.','The AI couldn’t answer. Showing the rule-based picks instead.')}</p><button class="btn l" data-act="aireq">${t('다시 시도','Try again')}</button>`;
+  else body = `<p>${S.ai.showRule ? t('규칙 추천을 보고 있어요.','Showing the rule-based picks.') : t('AI가 고른 3곳이에요. 오름 정보는 목록의 값이에요.','The AI’s 3 picks, using the data in our list.')}</p>
+    <button class="btn l" data-act="airule">${S.ai.showRule ? t('AI 추천 보기','Show AI picks') : t('규칙 추천 보기','Show rule-based picks')}</button>`;
+  return `<div class="aibox ${st}">${head}${body}</div>`;
+}
+
 function vReco() {
-  const picks = recommend();
+  const picks = (aiAvailable() && S.ai.status === 'ok' && !S.ai.showRule) ? S.ai.picks : recommend();
   const card = (p, i) => {
     const o = p.o, inApp = !!byId(o.id), inPlan = S.plan.includes(o.id);
     const cls = o.difficulty === '쉬움' ? 'ok' : o.difficulty === '보통' ? 'info' : 'wait';
@@ -988,12 +1068,13 @@ function vReco() {
     const subn = S.lang === 'en' ? '' : (EN[o.id] || '');
     return `<div class="rcard">
       <div class="rtop"><div class="no">${i + 1}</div><div class="rname"><h3>${nm}</h3>${subn ? `<div class="en">${subn}</div>` : ''}</div>
-        <span class="rscore" aria-label="${t('점수','Score')} ${p.score}">${p.score}<small>${t('점',' pts')}</small></span></div>
+        ${p.ai ? `<span class="rscore ai" aria-label="${t('AI가 고른 곳','Picked by AI')}">AI</span>` : `<span class="rscore" aria-label="${t('점수','Score')} ${p.score}">${p.score}<small>${t('점',' pts')}</small></span>`}</div>
       <p class="rarea">${regionText(o)}</p>
       <div class="meta"><span class="tag ${cls}">${S.lang === 'en' ? LEVEL_EN[o.difficulty] : o.difficulty}</span><span class="tag info">🥾 ${o.climbMin}${t('분',' min')}</span>
         <span class="tag ${o.rainy.ok ? 'ok' : 'wait'}">${o.rainy.ok ? '☔ ' + t('비 와도 가능','OK in rain') : '☀️ ' + t('맑은 날 추천','Best when clear')}</span></div>
       ${S.lang === 'en' ? '' : `<p class="rone">${o.oneLine}</p>`}
-      <div class="why"><b>${t('왜 추천했냐면','Why this one')}</b>${whyLine(p.parts)}</div>
+      <div class="why"><b>${t('왜 추천했냐면','Why this one')}</b>${p.ai ? esc(p.reason) : whyLine(p.parts)}</div>
+      ${p.ai ? `<p class="course"><b>${t('코스','Course')}</b> ${esc(p.course)}</p>` : ''}
       ${o.verify && o.verify.length && S.lang !== 'en' ? `<p class="vf">⚠️ ${o.verify[0]}</p>` : ''}
       ${inApp ? `<div class="row" style="margin-top:10px"><button class="btn l" data-act="detail" data-id="${o.id}">${t('자세히','Details')}</button>
         ${inPlan ? `<button class="btn g" disabled>${t('일정에 있어요','In my day')}</button>` : `<button class="btn p" data-act="addplace" data-id="${o.id}">${t('일정에 담기','Add to my day')}</button>`}</div>` : ''}
@@ -1001,6 +1082,7 @@ function vReco() {
   };
   return `<div class="top"><button class="back" data-act="back" aria-label="${t('뒤로','Back')}">←</button><h1 style="font-size:20px">${t('취향에 맞는 3곳','3 picks for you')}</h1></div>
     ${say(`${jj('콕!')}${t('고른 답에 점수를 매겨서, 점수가 높은 3곳을 뽑았어요.','I scored every oreum on your answers and picked the top 3.')}`)}
+    ${aiBox()}
     <p class="rsum">${prefSummary()}</p>
     ${picks.map(card).join('')}
     <div class="row" style="margin:14px 0 0"><button class="btn l" data-act="prefs">${t('취향 다시 고르기','Choose again')}</button><button class="btn s" data-act="tab" data-v="home">${t('오늘 하루로','To my day')}</button></div>
@@ -1225,9 +1307,11 @@ document.getElementById('phone').addEventListener('click', e => {
       go('prefs', { pstep:0 }, true); break;
     }
     case 'pprev': if (S.pstep > 0) { S.pstep--; render(); } else goBack(); break;
-    case 'ppick': S.prefs[key] = v; if (S.pstep < 3) S.pstep++; render(); break;
+    case 'ppick': S.prefs[key] = v; S.ai = { status:'idle' }; if (S.pstep < 3) S.pstep++; render(); break;
+    case 'aireq': askAi(); break;
+    case 'airule': S.ai.showRule = !S.ai.showRule; render(); break;
     case 'reco':
-      S.prefsDone = true; resetStack(); go('loading');
+      S.prefsDone = true; S.ai = { status:'idle' }; resetStack(); go('loading');
       setTimeout(() => go('reco'), 900);
       break;
     case 'recoview': go('reco', {}, true); break;
