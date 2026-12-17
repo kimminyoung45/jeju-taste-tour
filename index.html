@@ -940,12 +940,15 @@ function scoreOreum(o, P) {
   const parts = []; let score = 0;
   const m = o.climbMin, lim = +P.walk || 60;
   if (P.who && o.companions.includes(WHO_KO[P.who])) { score += 3; parts.push({ ko:WHO_WHY[P.who][0], mid:WHO_WHY[P.who][1], en:WHO_WHY[P.who][2] }); }
-  if (m <= lim) { score += 3; parts.push({ ko:`${m}분이면 올라서 체력에 맞아요`, mid:`${m}분이면 올라서 체력에 맞고`, en:`${m} min climb fits your legs` }); }
+  if (m <= lim) {
+    if (m >= lim / 2) { score += 3; parts.push({ ko:`${m}분이면 올라서 체력에 맞아요`, mid:`${m}분이면 올라서 체력에 맞고`, en:`${m} min climb fits your legs` }); }
+    else { score += 2; parts.push({ ko:`${m}분이라 가볍게 걸을 수 있어요`, mid:`${m}분이라 가볍게 걸을 수 있고`, en:`${m} min, an easy stroll` }); }
+  }
   else if (m <= lim + 10) { score += 1; parts.push({ ko:`${m}분이라 조금만 더 걸으면 돼요`, mid:`${m}분이라 조금만 더 걸으면 되고`, en:`${m} min, just a little more walking` }); }
   else if (m > lim + 20) score -= 3;
   const T = P.time;
-  if ((T === 'short' && m <= 20) || (T === 'half' && m <= 60) || (T === 'day' && m >= 30)) { score += 2; parts.push({ ko:TIME_WHY[T][0], mid:TIME_WHY[T][1], en:TIME_WHY[T][2] }); }
-  else if (T === 'day') score += 1;
+  if ((T === 'short' && m <= 20) || (T === 'half' && m >= 20 && m <= 60) || (T === 'day' && m >= 30)) { score += 2; parts.push({ ko:TIME_WHY[T][0], mid:TIME_WHY[T][1], en:TIME_WHY[T][2] }); }
+  else if (T === 'day' || (T === 'half' && m < 20)) score += 1;
   if (P.view && P.view !== 'any' && o.moods.includes(VIEW_TAG[P.view])) { score += 4; parts.push({ ko:`${VIEW_OBJ[P.view][0]} 볼 수 있어요`, mid:`${VIEW_OBJ[P.view][0]} 볼 수 있고`, en:`${VIEW_OBJ[P.view][1]} to enjoy` }); }
   if (S.rain && o.rainy && o.rainy.ok) { score += 0.5; parts.push({ ko:'비 오는 날도 다녀올 만해요', mid:'비 오는 날도 다녀올 만하고', en:'OK to visit in light rain' }); }
   return { score, parts };
@@ -955,10 +958,11 @@ function whyLine(parts) {
   if (S.lang === 'en') return parts.map(p => p.en).join(' · ');
   return parts.slice(0, -1).map(p => p.mid).join(' ') + (parts.length > 1 ? ' ' : '') + parts[parts.length - 1].ko + (parts[parts.length - 1].ko.endsWith('요') ? '.' : '');
 }
-// 점수 높은 순 3곳. 같으면 오르는 시간이 짧은 곳, 그래도 같으면 목록 순서
+// 점수 높은 순 3곳. 같으면 고른 시간에 더 어울리는 곳(1~2시간: 짧은 곳 / 반나절: 30분에 가까운 곳 / 하루: 긴 곳), 그래도 같으면 목록 순서
+const tieGap = o => S.prefs.time === 'short' ? o.climbMin : S.prefs.time === 'day' ? -o.climbMin : Math.abs(o.climbMin - 30);
 function recommend() {
   return ALL.map((o, i) => ({ o, i, ...scoreOreum(o, S.prefs) }))
-    .sort((a, b) => b.score - a.score || a.o.climbMin - b.o.climbMin || a.i - b.i).slice(0, 3);
+    .sort((a, b) => b.score - a.score || tieGap(a.o) - tieGap(b.o) || a.i - b.i).slice(0, 3);
 }
 function prefSummary() {
   return PQ().map(q => { const o = q.opts.find(x => x[0] === S.prefs[q.key]); return o ? o[2] : ''; }).filter(Boolean).join(' · ');
