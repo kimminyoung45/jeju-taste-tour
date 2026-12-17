@@ -1052,7 +1052,7 @@ function aiBox() {
   let body;
   if (st === 'off') body = `<p>${t('지금은 연결 안 함이에요. 아래 규칙 추천을 보여 드려요.','Not connected right now. Showing the rule-based picks below.')}</p>`;
   else if (st === 'idle') body = `<p>${t('고른 답과 오름 정보만 보내요.','Only your answers and oreum info are sent.')}</p><button class="btn s" data-act="aireq">${t('AI 추천 받기','Ask the AI')}</button>`;
-  else if (st === 'loading') body = `<p role="status">${t('AI가 고르는 중이에요…','The AI is choosing…')}</p>`;
+  else if (st === 'loading') body = `<p role="status">${t('추천을 고르는 중…','Picking your spots…')}</p>`;
   else if (st === 'fail') body = `<p role="status">${t('AI가 답하지 못했어요. 규칙 추천을 대신 보여 드려요.','The AI couldn’t answer. Showing the rule-based picks instead.')}</p><button class="btn l" data-act="aireq">${t('다시 시도','Try again')}</button>`;
   else body = `<p>${S.ai.showRule ? t('규칙 추천을 보고 있어요.','Showing the rule-based picks.') : t('AI가 고른 3곳이에요. 오름 정보는 목록의 값이에요.','The AI’s 3 picks, using the data in our list.')}</p>
     <button class="btn l" data-act="airule">${S.ai.showRule ? t('AI 추천 보기','Show AI picks') : t('규칙 추천 보기','Show rule-based picks')}</button>`;

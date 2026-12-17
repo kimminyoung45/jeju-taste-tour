@@ -145,3 +145,29 @@
 - 실제 AI와 서버에는 아직 연결해 보지 않았어요. 가짜 서버 응답으로 정상·오류·시간 초과·엉뚱한 답(9가지)을 시험해서, 모두 규칙 추천으로 안전하게 바뀌는 것까지만 확인했어요.
 - 앱을 파일로 직접 열면(`file://`) 고정 지시 파일을 못 읽는 브라우저가 있어요. AI를 쓸 때는 GitHub Pages 같은 웹 주소로 열어야 해요.
 - AI가 `reason`, `course`에 지어낸 내용(없는 버스 번호 등)을 앱이 걸러 낼 수는 없어요. 고정 지시에 "목록에 있는 사실만 말하라"고 적어 두었지만, AI의 답을 사람이 확인하는 것이 안전해요.
+
+## 내 컴퓨터에서 시험하기 (테스트 서버)
+
+진짜 AI 서버 대신, 내 컴퓨터의 테스트 서버와 'AI 역할 도우미'(하위 에이전트)로 전체 흐름을 시험할 수 있어요. API 키는 필요 없어요.
+
+```
+ 브라우저 ──▶ tools/ai-test/server.ps1 (http://localhost:8780)
+   (화면)        │  앱 파일 보여 주기 · /config.js 는 '시험용 설정'(연결함)으로 대신 답함
+                 │  POST /recommend → tools/ai-test/queue/<번호>.req.json 에 저장
+                 ▼
+          AI 역할 도우미 (하위 에이전트)
+            wait-for-request.ps1 로 요청을 기다림 → system(고정 지시)을 받아 AI 역할 →
+            queue/<번호>.res.json 에 답 저장
+                 │
+ 브라우저 ◀──────┘  서버가 그 답을 화면에 돌려줌 (화면은 '추천을 고르는 중…' 표시 후 AI 카드)
+```
+
+| 파일 | 역할 |
+| --- | --- |
+| [tools/ai-test/server.ps1](../tools/ai-test/server.ps1) | 테스트 서버. 진짜 `config.js`는 건드리지 않고, 시험 주소에서만 '연결함'으로 보이게 해요 |
+| [tools/ai-test/wait-for-request.ps1](../tools/ai-test/wait-for-request.ps1) | 답 안 한 요청이 생길 때까지 기다리는 도우미용 스크립트 |
+| `tools/ai-test/queue/` | 요청과 답이 잠깐 놓이는 폴더. GitHub에는 올라가지 않아요 |
+
+- 실행: `powershell -File tools/ai-test/server.ps1` 후 `http://localhost:8780/`을 열어요. 하위 에이전트가 따로 떠 있어야 답이 와요.
+- 멈추기: `tools/ai-test/queue/stop` 파일을 만들면 도우미가 끝나요.
+- GitHub Pages에 올라간 앱은 이 서버를 쓰지 않아요. 시험용 설정은 테스트 서버 주소에서만 적용돼요.
